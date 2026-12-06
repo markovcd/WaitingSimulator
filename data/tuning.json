@@ -27,7 +27,8 @@
       "listenShare": 0.6,
       "listenedRecovery": 5,
       "ignoredHit": 15
-    }
+    },
+    "phone": { "buzzTicks": { "min": 900, "max": 2100 }, "readTicks": 90, "maxUnread": 3 }
   },
   "letPast": { "recovery": 15 },
   "staring": { "afterTicks": 90, "drainPerSecond": 8 },
@@ -96,7 +97,9 @@
       "falseClaims": -200,
       "talksListened": 50,
       "talksIgnored": -50,
-      "peopleLetPast": 100
+      "peopleLetPast": 100,
+      "messagesRead": 20,
+      "phoneSeconds": 1
     },
     "stamps": [
       { "from": 1100, "word": "EXEMPLARY" },

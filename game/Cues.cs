@@ -24,6 +24,7 @@ internal static class Cues
                 SmallTalkStarted talk => new Cue(talk.Agent, CueKind.SmallTalk, null),
                 StaredAt stared => new Cue(stared.Agent, CueKind.StaredAt, null),
                 WavedPast waved => new Cue(waved.Agent, CueKind.WavedPast, null),
+                PhoneBuzzed buzzed => new Cue(buzzed.Agent, CueKind.PhoneBuzzed, null),
                 _ => null,
             };
             if (cue is { } found)

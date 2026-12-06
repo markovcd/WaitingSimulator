@@ -134,9 +134,9 @@ public sealed class TuningTests
     }
 
     [Theory]
-    [InlineData("\"bumps\"", "\"bumpz\"", "score.points.bumpz: not a mistake or courtesy the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast)")]
-    [InlineData("\"bumps\"", "\"served\"", "score.points.served: not a mistake or courtesy the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast)")]
-    [InlineData("\"bumps\"", "\"Bumps\"", "score.points.Bumps: not a mistake or courtesy the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast)")]
+    [InlineData("\"bumps\"", "\"bumpz\"", "score.points.bumpz: not something the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast, messagesRead, phoneSeconds)")]
+    [InlineData("\"bumps\"", "\"served\"", "score.points.served: not something the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast, messagesRead, phoneSeconds)")]
+    [InlineData("\"bumps\"", "\"Bumps\"", "score.points.Bumps: not something the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast, messagesRead, phoneSeconds)")]
     [InlineData("\"from\": 0", "\"from\": 900", "score.stamps[1].from: stamps go from the highest score down")]
     [InlineData("\"word\": \"NOTED\"", "\"word\": \"\"", "score.stamps[1].word: missing, or not a non-empty string")]
     [InlineData("\"void\": \"VOID\"", "\"void\": 3", "score.void: missing, or not a non-empty string")]

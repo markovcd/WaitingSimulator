@@ -23,5 +23,6 @@
 - A crowd at a deli counter, a second kind of level: no line, the clerk serves whoever catches their eye, and everyone remembers who was there first. The crowd is big, presses and sways, and a shove ripples through it.
 - F6 moves to the next level.
 - An Android build for playtesting on a phone, with on-screen touch controls.
+- Hold Tab to look at your phone: it buzzes with messages worth points to read, and screen time scores too, but the line moves on while you look down.
 - Each run in line is scored: being served is worth 1000, mistakes cost and courtesies earn, and the result screen stamps it from EXEMPLARY to IRREGULAR, or VOID after a kick-out. Your best at each level on each difficulty is kept.
 - A cel-shaded, low-poly look with ink outlines: people have hair, and some wear hoods, caps or backpacks; the post office and the deli are furnished rooms with windows, ceiling lights, plants and a tiled floor, a counter window, posts and chairs at the post office, and a display, shelves and lamps at the deli.

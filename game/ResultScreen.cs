@@ -60,6 +60,8 @@ internal static class ResultScreen
         ScoreItem.TalksListened => "SMALL TALK LISTENED TO",
         ScoreItem.TalksIgnored => "SMALL TALK IGNORED",
         ScoreItem.PeopleLetPast => "PEOPLE LET PAST",
+        ScoreItem.MessagesRead => "MESSAGES READ",
+        ScoreItem.PhoneSeconds => "SECONDS ON PHONE",
         _ => throw new ArgumentOutOfRangeException(nameof(item), item, "Every score item has a label."),
     };
 

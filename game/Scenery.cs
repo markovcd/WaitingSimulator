@@ -239,6 +239,62 @@ internal static class Scenery
     /// <summary>The HUD: a label at the top of the view, empty when the difficulty shows nothing.</summary>
     public static Label Hud(Node parent) => TopLabel(parent, "Hud", 12f);
 
+    /// <summary>How tall the phone stands on screen, as a share of the view's height.</summary>
+    private const float PhoneShare = 0.62f;
+
+    /// <summary>
+    /// The player's phone, held up from the bottom of the view: a dark body with a pale screen whose text is the label
+    /// returned. Its layer is hidden until the phone comes up; <see cref="RaisePhone"/> slides it.
+    /// </summary>
+    public static (CanvasLayer Layer, Label Screen) Phone(Node parent)
+    {
+        var layer = new CanvasLayer { Name = "Phone", Visible = false };
+        var body = new Panel { Name = "Body" };
+        body.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
+        body.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color(0.12f, 0.12f, 0.14f),
+            CornerRadiusTopLeft = 28,
+            CornerRadiusTopRight = 28,
+            CornerRadiusBottomLeft = 28,
+            CornerRadiusBottomRight = 28,
+            BorderColor = Colors.Black,
+            BorderWidthLeft = 4,
+            BorderWidthRight = 4,
+            BorderWidthTop = 4,
+            BorderWidthBottom = 4,
+        });
+        var screen = new Label
+        {
+            Name = "Screen",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        screen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        screen.OffsetLeft = 16f;
+        screen.OffsetRight = -16f;
+        screen.OffsetTop = 40f;
+        screen.OffsetBottom = -48f;
+        screen.AddThemeColorOverride("font_color", new Color(0.1f, 0.12f, 0.14f));
+        screen.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.86f, 0.9f, 0.92f), ContentMarginTop = 18f, ContentMarginLeft = 10f, ContentMarginRight = 10f });
+        body.AddChild(screen);
+        layer.AddChild(body);
+        parent.AddChild(layer);
+        return (layer, screen);
+    }
+
+    /// <summary>Sizes the phone to a view of <paramref name="view"/> and slides it up <paramref name="raised"/> of the way, from 0 down to 1 up.</summary>
+    public static void RaisePhone(CanvasLayer layer, Vector2 view, float raised)
+    {
+        layer.Visible = raised > 0f;
+        var body = layer.GetNode<Panel>("Body");
+        var height = view.Y * PhoneShare;
+        var width = height * 0.5f;
+        body.Size = new Vector2(width, height);
+        body.Position = new Vector2((view.X - width) / 2f, view.Y - (height * (0.85f * raised)));
+    }
+
     /// <summary>A short notice, such as the difficulty just picked: a label under the HUD, hidden until shown.</summary>
     public static Label Notice(Node parent)
     {

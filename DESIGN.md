@@ -42,7 +42,7 @@ Working title: **Waiting Simulator 2026** (earlier: Line Simulator 2026).
 - Score chasing (time survived, patience hits taken, distractions handled).
 - Unlockable levels and modifiers (faster line, grumpier neighbor, louder room).
 - Leaderboards split by difficulty.
-- **Score (as built):** being served is worth 1000. Each mistake costs its price and each courtesy earns its reward: a bump -25, a gap left open -50, a place lost -100, a cutter let in or a failed cut in -150, a cut in -200, small talk listened to +50 and ignored -50, someone let past +100. The score never drops below 0, and a stamp names its band: EXEMPLARY from 1100, CORRECT from 1000, ADEQUATE from 850, NOTED from 650, IRREGULAR below. A kick-out or being turned away scores 0 and is VOID. Prices and stamps are `score` in `data/tuning.json`; the result screen lists what the score added up from.
+- **Score (as built):** being served is worth 1000, plus 20 for each message read on the phone and 1 for each second looking at it in line (§12). Each mistake costs its price and each courtesy earns its reward: a bump -25, a gap left open -50, a place lost -100, a cutter let in or a failed cut in -150, a cut in -200, small talk listened to +50 and ignored -50, someone let past +100. The score never drops below 0, and a stamp names its band: EXEMPLARY from 1100, CORRECT from 1000, ADEQUATE from 850, NOTED from 650, IRREGULAR below. A kick-out or being turned away scores 0 and is VOID. Prices and stamps are `score` in `data/tuning.json`; the result screen lists what the score added up from.
 - **Bests (as built):** the game keeps the player's best score at each level on each difficulty (`user://bests.json`), and the result screen shows it, or NEW BEST.
 
 Levels are built once and reused. A level is a scenario; the mode is the rules wrapper around it (failure rule, carry-over, scoring).
@@ -232,7 +232,7 @@ Prototype scope: "reach the counter, clerk says one line, result screen." Add tw
 - **Look:** mouse / right stick.
 - **Glance back:** hold to turn your head toward the person behind you, release to snap forward. The cost is that the front of the line is out of view while you look back, and held too long it is staring (§8).
 - **Interact:** one context button (tap a stranger, let someone ahead, pick up a dropped item). E or the gamepad's X; it lets the person behind go ahead today.
-- **Phone:** separate hold. Raises the phone and lowers the camera; the main temptation and the most common way to miss a gap. (Hold vs toggle: start with hold.)
+- **Phone:** hold Tab (or the right shoulder button). Raises the phone and tips the view down to it; the main temptation and the most common way to miss a gap. Decided: hold, not toggle, so letting go is always the way back to the line.
 - Plan for gamepad support from the start.
 
 ### Where the jank lives
@@ -261,7 +261,9 @@ Each distraction competes with watching the line, so the player constantly trade
 - **Dropped ticket:** every 20 to 40 s the player's ticket slips and lands on the floor just outside the lane beside them, with a paper flutter. Picking it up means walking within reach of it, which means stepping out of the lane: the spot hold and the line moving on apply as usual. Only one lies on the floor at a time, and it only slips while the player stands in the line. Reaching the counter without it, the clerk sends the player away: "NO TICKET", a failed level like a kick-out. Easy shows "TICKET DROPPED", normal "TICKET".
 - **Small talk from behind:** every 25 to 50 s the person behind starts talking to the player for 3 to 5 s, unless they are annoyed or worse. Listening means holding glance back for most of it (60%), so the front of the line is out of view while you do. Listened to, they get a little patience back (5); ignored, they take a hit (15). Easy shows "SMALL TALK: LISTEN (Q)", normal "TALK"; a "..." floats over their head and they mumble.
 
-Still open: other candidates (phone buzz, slipping bag strap, a call from your boss, a kid tugging your sleeve), and how distractions interact with boredom and fatigue.
+- **Phone:** every 15 to 35 s the phone buzzes with a message, up to three unread. Holding the phone up for 1.5 s in one go reads one, worth 20 points, and every second spent looking at it while in the line is worth 1 more. While it is up the view tips down to the phone, so the line moves on out of sight and only its sounds tell you; looking at the phone is looking down, so it also stops a glance back. The phone is how arcade turns boredom into a choice: the score rewards screen time, and the line punishes it. Easy shows "PHONE: 2 UNREAD (TAB)", normal "PHONE", and hard only the buzz.
+
+Still open: other candidates (slipping bag strap, a call from your boss, a kid tugging your sleeve), and how distractions interact with boredom and fatigue. Boredom and fatigue as meters are out: they would be task juggling.
 
 ## 13. Architecture Ground Rules
 
@@ -296,7 +298,6 @@ Differentiator: the gap-and-patience loop, the person behind you as a character,
 - Distractions beyond those in §12, and their interaction with boredom and fatigue.
 - Room mode moment-to-moment play: how calls are delivered and how listening is made skill-based.
 - Personality: fixed per level or random per run (cheap to defer).
-- Phone: hold vs toggle (start with hold).
 - Kick-out details: which outcome (push past, staff, crowd) in which situation.
 - Final title.
 - Crowd levels (§5): how many people a crowd holds, how often the clerk's glance passes, how long a block holds before the crowd lets someone through, and how the player is meant to read the invisible line without a HUD.

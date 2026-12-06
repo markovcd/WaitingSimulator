@@ -6,7 +6,7 @@ namespace WaitingSimulator.Game;
 /// <summary>The controls and the goal, shown at the start of a level until the player walks off their spot or a few seconds pass.</summary>
 internal static class HowToPlay
 {
-    public const string Text = "WASD TO WALK, MOUSE TO LOOK, HOLD Q TO GLANCE BACK\n"
+    public const string Text = "WASD TO WALK, MOUSE TO LOOK, HOLD Q TO GLANCE BACK, HOLD TAB FOR YOUR PHONE\n"
         + "KEEP UP WITH THE LINE. DON'T LEAVE GAPS, AND DON'T BUMP INTO PEOPLE.";
 
     public const string CrowdText = "WASD TO WALK, MOUSE TO LOOK, HOLD F TO WAVE, E: \"I WAS HERE FIRST\"\n"

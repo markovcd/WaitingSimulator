@@ -2,7 +2,7 @@ namespace WaitingSim;
 
 /// <summary>
 /// How many times an agent made each mistake, and the courtesies it paid: small talk listened to or ignored, and people
-/// let past.
+/// let past; and how it spent time on its phone: messages read, and ticks looking at it while in the line.
 /// </summary>
 public readonly record struct Tally(
     int Bumps,
@@ -16,7 +16,9 @@ public readonly record struct Tally(
     int FalseClaims = 0,
     int TalksListened = 0,
     int TalksIgnored = 0,
-    int PeopleLetPast = 0)
+    int PeopleLetPast = 0,
+    int MessagesRead = 0,
+    long PhoneTicks = 0)
 {
     /// <summary>The most serious mistake made at least once, or null for none.</summary>
     public Mistake? Worst => this switch
@@ -49,6 +51,7 @@ public readonly record struct Tally(
         SmallTalkEnded { Listened: true } ended when ended.Listener == self => this with { TalksListened = TalksListened + 1 },
         SmallTalkEnded ended when ended.Listener == self => this with { TalksIgnored = TalksIgnored + 1 },
         WavedPast waved when waved.By == self => this with { PeopleLetPast = PeopleLetPast + 1 },
+        MessageRead => this with { MessagesRead = MessagesRead + 1 },
         _ => this,
     };
 }

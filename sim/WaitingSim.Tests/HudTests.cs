@@ -46,6 +46,19 @@ public sealed class HudTests
     }
 
     [Fact]
+    public void Unread_messages_show_on_easy_with_the_key_and_on_normal_as_a_word_while_the_phone_is_down()
+    {
+        var snapshot = Line(gapOpenedAt: null, tick: 130);
+        var buzzed = snapshot with { Agents = [.. snapshot.Agents.Select(agent => agent.Id == Player ? agent with { Unread = 2 } : agent)] };
+        var reading = buzzed with { Agents = [.. buzzed.Agents.Select(agent => agent.Id == Player ? agent with { PhoneUp = true } : agent)] };
+
+        Assert.EndsWith("PHONE: 2 UNREAD (TAB)", Hud.Text(buzzed, Player, Tuning, Difficulty.Easy), StringComparison.Ordinal);
+        Assert.Equal("PHONE", Hud.Text(buzzed, Player, Tuning, Difficulty.Normal));
+        Assert.Equal("", Hud.Text(buzzed, Player, Tuning, Difficulty.Hard));
+        Assert.Equal("", Hud.Text(reading, Player, Tuning, Difficulty.Normal));
+    }
+
+    [Fact]
     public void A_dropped_ticket_shows_on_easy_and_normal_and_not_on_hard()
     {
         var snapshot = Line(gapOpenedAt: null, tick: 130);

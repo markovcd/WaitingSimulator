@@ -1,6 +1,6 @@
 namespace WaitingSim;
 
-/// <summary>What a line of the score counts: being served, or each time an agent made a kind of mistake or paid a courtesy.</summary>
+/// <summary>What a line of the score counts: being served, each time an agent made a kind of mistake or paid a courtesy, or its time on the phone.</summary>
 public enum ScoreItem
 {
     /// <summary>Reached the counter and was served.</summary>
@@ -38,4 +38,10 @@ public enum ScoreItem
 
     /// <summary>Waved the person behind past.</summary>
     PeopleLetPast,
+
+    /// <summary>Read a message on the phone.</summary>
+    MessagesRead,
+
+    /// <summary>A second spent looking at the phone while in the line.</summary>
+    PhoneSeconds,
 }

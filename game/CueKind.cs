@@ -23,4 +23,7 @@ internal enum CueKind
 
     /// <summary>The player waved the agent past to go ahead of them: a "thanks".</summary>
     WavedPast,
+
+    /// <summary>The agent's phone buzzed with a message.</summary>
+    PhoneBuzzed,
 }

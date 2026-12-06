@@ -27,6 +27,7 @@ public sealed class Sim : ISim
     private Vector2? exit;
     private Tickets? tickets;
     private SmallTalk? smallTalk;
+    private Phone? phone;
     private readonly Staring? staring;
     private readonly LettingPast? lettingPast;
     private readonly Bodies? bodies;
@@ -90,6 +91,18 @@ public sealed class Sim : ISim
         smallTalk.Schedule(Tick, rng);
     }
 
+    /// <summary>Gives <paramref name="holder"/> a phone that buzzes with messages now and then, if the tuning has one. Level setup.</summary>
+    public void GivePhone(AgentId holder)
+    {
+        if (tuning.Distractions?.Phone is not { } held)
+        {
+            return;
+        }
+
+        phone = new Phone(held, line[holder]);
+        phone.Schedule(Tick, rng);
+    }
+
     /// <summary>Has agents done with the line walk out to <paramref name="exit"/> and be gone. Level setup.</summary>
     public void ExitAt(Vector2 exit) => this.exit = exit;
 
@@ -134,6 +147,7 @@ public sealed class Sim : ISim
     public IReadOnlyList<SimEvent> Step(IReadOnlyDictionary<AgentId, Command> commands)
     {
         ArgumentNullException.ThrowIfNull(commands);
+        commands = commands.ToDictionary(pair => pair.Key, pair => pair.Value.Validated());
         var agents = line.Agents;
         foreach (var id in commands.Keys)
         {
@@ -146,7 +160,7 @@ public sealed class Sim : ISim
         Tick++;
         foreach (var agent in agents)
         {
-            Walk(agent, commands.TryGetValue(agent.Id, out var command) ? command.Validated() : FollowLine(agent));
+            Walk(agent, commands.TryGetValue(agent.Id, out var command) ? command : FollowLine(agent));
         }
 
         // An agent done with the line, or gone out of the exit, takes up no room.
@@ -220,6 +234,10 @@ public sealed class Sim : ISim
 
         patience.KickOuts(Tick, events);
         tickets?.Update(Tick, rng, events);
+        if (phone is not null)
+        {
+            phone.Update(Tick, rng, commands.TryGetValue(phone.Holder.Id, out var holding) && holding.Phone, events);
+        }
 
         // After the kick-outs: an agent pushed past on the way to the counter is not served.
         foreach (var agent in agents)
@@ -305,6 +323,11 @@ public sealed class Sim : ISim
             {
                 hash.Add((long)cutter.Value);
             }
+        }
+
+        if (phone is not null)
+        {
+            hash.Add(phone.NextBuzzAt).Add((long)phone.ReadingTicks).Add((long)phone.Holder.Unread).Add(phone.Holder.PhoneUp);
         }
 
         // Likewise each agent's glance back, only when glancing back can stare.

@@ -5,7 +5,7 @@ namespace WaitingSim.Runner;
 /// <summary>
 /// Turns what a scripted player sees into its command each tick: close up on the person ahead, or at the front, step
 /// up to the counter. Every bot but the distracted one fetches a dropped ticket and steps back into the lane, and
-/// glances back to listen to small talk without missing a step.
+/// glances back to listen to small talk without missing a step. The distracted and the scrolling bots look at the phone.
 /// </summary>
 internal sealed class PlayerBrain(PlayerBot bot, Lane lane, Rng rng)
 {
@@ -21,7 +21,12 @@ internal sealed class PlayerBrain(PlayerBot bot, Lane lane, Rng rng)
     public Command Next(AgentSnapshot self)
     {
         var move = Move(self);
-        return bot != PlayerBot.Distracted && self.SmallTalkEndsAt is not null ? move with { GlancingBack = true } : move;
+        if (bot != PlayerBot.Distracted && self.SmallTalkEndsAt is not null)
+        {
+            return move with { GlancingBack = true };
+        }
+
+        return bot == PlayerBot.Scroller && move.Move == Vector2.Zero && self is { InLane: true, TicketAt: null } ? move with { Phone = true } : move;
     }
 
     private Command Move(AgentSnapshot self)
@@ -33,13 +38,13 @@ internal sealed class PlayerBrain(PlayerBot bot, Lane lane, Rng rng)
             if (phoneTicksLeft > 0)
             {
                 phoneTicksLeft--;
-                return Command.Idle;
+                return Command.Idle with { Phone = true };
             }
 
             if (rng.NextBelow(PhoneChancePerTick) == 0)
             {
                 phoneTicksLeft = (3 * TickRate.PerSecond) + rng.NextBelow(5 * TickRate.PerSecond);
-                return Command.Idle;
+                return Command.Idle with { Phone = true };
             }
         }
 

@@ -1,8 +1,8 @@
 namespace WaitingSim;
 
 /// <summary>
-/// What a run scored in arcade: the points for being served, less a price per mistake and plus a reward per courtesy, never
-/// below 0, and the stamp that earns. A run that was not served scores 0 and is void:
+/// What a run scored in arcade: the points for being served, less a price per mistake and plus a reward per courtesy and
+/// for time on the phone, never below 0, and the stamp that earns. A run that was not served scores 0 and is void:
 /// the line's rules are the whole game, and breaking them badly enough ends it with nothing.
 /// </summary>
 /// <param name="Points">The score.</param>
@@ -35,6 +35,8 @@ public sealed record Score(int Points, IReadOnlyList<ScoreLine> Lines, string St
             (ScoreItem.TalksListened, tally.TalksListened),
             (ScoreItem.TalksIgnored, tally.TalksIgnored),
             (ScoreItem.PeopleLetPast, tally.PeopleLetPast),
+            (ScoreItem.MessagesRead, tally.MessagesRead),
+            (ScoreItem.PhoneSeconds, (int)(tally.PhoneTicks / TickRate.PerSecond)),
         };
         var lines = new List<ScoreLine> { new(ScoreItem.Served, 1, tuning.Served) };
         lines.AddRange(counts.Where(count => count.Count > 0)

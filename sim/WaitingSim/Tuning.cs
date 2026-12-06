@@ -102,7 +102,7 @@ public sealed record Tuning(
                 var path = $"score.points.{item.Name}";
                 if (!Enum.TryParse<ScoreItem>(item.Name, ignoreCase: true, out var named) || named == ScoreItem.Served || JsonNamingPolicy.CamelCase.ConvertName(named.ToString()) != item.Name)
                 {
-                    problems.Add($"{path}: not a mistake or courtesy the score counts ({string.Join(", ", Enum.GetValues<ScoreItem>().Where(known => known != ScoreItem.Served).Select(known => JsonNamingPolicy.CamelCase.ConvertName(known.ToString())))})");
+                    problems.Add($"{path}: not something the score counts ({string.Join(", ", Enum.GetValues<ScoreItem>().Where(known => known != ScoreItem.Served).Select(known => JsonNamingPolicy.CamelCase.ConvertName(known.ToString())))})");
                     continue;
                 }
 
@@ -271,7 +271,27 @@ public sealed record Tuning(
             talk = ReadSmallTalk(JsonFile.Section(distractions, "distractions.smallTalk", problems), problems);
         }
 
-        return new(ticket, talk);
+        PhoneTuning? phone = null;
+        if (distractions is { } phoneSection && phoneSection.TryGetProperty("phone", out _))
+        {
+            var held = JsonFile.Section(distractions, "distractions.phone", problems);
+            var buzz = ReadTicks(held, "distractions.phone.buzzTicks", problems);
+            if (buzz.Min < 1 && problems.Count == 0)
+            {
+                problems.Add("distractions.phone.buzzTicks: min must be at least 1");
+            }
+
+            var read = Duration(held, "distractions.phone.readTicks", problems);
+            var most = JsonFile.Integer(held, "distractions.phone.maxUnread", problems);
+            if (most < 1 && problems.Count == 0)
+            {
+                problems.Add("distractions.phone.maxUnread: must be at least 1");
+            }
+
+            phone = new(buzz, read, most);
+        }
+
+        return new(ticket, talk, phone);
     }
 
     private static SmallTalkTuning ReadSmallTalk(JsonElement? talk, List<string> problems)

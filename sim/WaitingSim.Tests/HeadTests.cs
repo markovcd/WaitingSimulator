@@ -17,6 +17,32 @@ public sealed class HeadTests
     }
 
     [Fact]
+    public void Raising_the_phone_tips_the_view_down_over_a_moment_and_lowering_it_tips_it_back()
+    {
+        var head = new Head(0f);
+
+        head.RaisePhone(up: true, Head.PhoneSeconds / 2f);
+        Assert.Equal(-Head.PhoneDip / 2f, head.ViewPitch, 0.0001f);
+
+        head.RaisePhone(up: true, 10f);
+        Assert.Equal((1f, -Head.PhoneDip), (head.PhoneRaised, head.ViewPitch));
+
+        head.RaisePhone(up: false, 10f);
+        Assert.Equal((0f, 0f), (head.PhoneRaised, head.ViewPitch));
+    }
+
+    [Fact]
+    public void The_phone_tips_the_view_no_further_than_short_of_straight_down()
+    {
+        var head = new Head(0f);
+        head.Turn(0f, -10f);
+
+        head.RaisePhone(up: true, 10f);
+
+        Assert.Equal(-Head.MaxPitch, head.ViewPitch);
+    }
+
+    [Fact]
     public void Glancing_back_turns_the_view_round_and_leaves_the_body_facing_the_same_way()
     {
         var head = new Head(0.5f) { GlancingBack = true };

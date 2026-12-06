@@ -36,6 +36,10 @@ public sealed class CuesTests
     }
 
     [Fact]
+    public void A_phone_buzzing_is_cued_on_the_one_holding_it() =>
+        Assert.Equal([new Cue(Player, CueKind.PhoneBuzzed, null)], Cues.From([new PhoneBuzzed(10, Player, 1)], After));
+
+    [Fact]
     public void A_ticket_slipping_is_cued_on_the_one_who_dropped_it()
     {
         var cues = Cues.From([new TicketDropped(10, Player, new Vector2(1, 1))], After);

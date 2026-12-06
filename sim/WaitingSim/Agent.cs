@@ -96,9 +96,15 @@ internal sealed class Agent(AgentId id, Vector2 position, Trait? trait, bool cut
 
     public long SwayChangesAt { get; set; }
 
+    /// <summary>Whether it is looking at its phone.</summary>
+    public bool PhoneUp { get; set; }
+
+    /// <summary>How many messages wait unread on its phone.</summary>
+    public int Unread { get; set; }
+
     public AgentSnapshot Snapshot() => Trait is null
-        ? new(Id, Position, Velocity, InLane, Ahead, Spacing, Zone, GapOpenedAt, null, null, null, Step, SpotHeldUntil, Refused, Tally, ReachedCounterAt, KickedOutAt, HeldAlong, TicketAt, TurnedAwayAt, SmallTalkEndsAt, Staring, ArrivedAt)
-        : new(Id, Position, Velocity, InLane, Ahead, Spacing, Zone, GapOpenedAt, Trait.Id, Patience, Trait.Shown(Stage), Step, SpotHeldUntil, Refused, Tally, ReachedCounterAt, KickedOutAt, HeldAlong, TicketAt, TurnedAwayAt, SmallTalkEndsAt, Staring, ArrivedAt);
+        ? new(Id, Position, Velocity, InLane, Ahead, Spacing, Zone, GapOpenedAt, null, null, null, Step, SpotHeldUntil, Refused, Tally, ReachedCounterAt, KickedOutAt, HeldAlong, TicketAt, TurnedAwayAt, SmallTalkEndsAt, Staring, ArrivedAt, PhoneUp, Unread)
+        : new(Id, Position, Velocity, InLane, Ahead, Spacing, Zone, GapOpenedAt, Trait.Id, Patience, Trait.Shown(Stage), Step, SpotHeldUntil, Refused, Tally, ReachedCounterAt, KickedOutAt, HeldAlong, TicketAt, TurnedAwayAt, SmallTalkEndsAt, Staring, ArrivedAt, PhoneUp, Unread);
 
     private long? SpotHeldUntil => HeldAlong is null ? null : HoldEndsAt;
 }

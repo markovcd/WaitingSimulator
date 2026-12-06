@@ -57,6 +57,8 @@ Prefer the domain's words over the framework's. Code names are filled in as the 
 | **distraction** | Anything that competes with watching the line or listening for the call. | | |
 | **tally** | The count of each mistake an agent made on its way to the counter, and each courtesy it paid; the clerk names the worst mistake. | `Tally`, `Mistake` | score (the score is priced from the tally), record |
 | **dropped ticket** | The player's ticket lying on the floor beside the lane after it slipped; reaching the counter without it is being turned away. | `TicketDropped`, `TicketAt` | lost item |
+| **phone** | The player's phone: it buzzes with messages, and holding it up reads them and tips the view down to it. | `Phone`, `Command.Phone`, `PhoneBuzzed`, `MessageRead` | mobile, device |
+| **screen time** | Time spent looking at the phone while in the line; the score rewards it. | `Tally.PhoneTicks` | phone time |
 | **small talk** | The person behind talking to the player for a few seconds; glancing back through most of it is listening, and ignoring it costs them patience. | `SmallTalkStarted`, `SmallTalkEnded`, `SmallTalkEndsAt` | chat, conversation |
 | **let past** | Waving the person behind ahead into your place from out of the lane: you lose a place, they win back patience. | `Command.LetPast`, `WavedPast` | let through, give way |
 | **staring** | Glancing back at the person behind for longer than a glance, which drains their patience; not while they make small talk. | `StaredAt`, `Staring` | glaring, looking |

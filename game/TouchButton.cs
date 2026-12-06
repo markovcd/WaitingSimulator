@@ -13,13 +13,14 @@ internal sealed record TouchButton(string Caption, StringName Action, Vector2 Ce
 
     public static TouchButton GlanceBack { get; } = new("GLANCE", Controls.GlanceBack, new(0.9f, 0.5f), Large);
     public static TouchButton LetPast { get; } = new("LET PAST", Controls.LetPast, new(0.9f, 0.78f), Large);
+    public static TouchButton Phone { get; } = new("PHONE", Controls.Phone, new(0.77f, 0.84f), Large);
     public static TouchButton Wave { get; } = new("WAVE", Controls.Wave, new(0.9f, 0.78f), Large);
     public static TouchButton CallOut { get; } = new("I WAS HERE", Controls.CallOut, new(0.77f, 0.84f), Large);
     public static TouchButton LineUpAgain { get; } = new("AGAIN", Controls.LineUpAgain, new(0.94f, 0.1f), Small);
     public static TouchButton NextLevel { get; } = new("NEXT", Controls.NextLevel, new(0.85f, 0.1f), Small);
 
     /// <summary>The line's buttons.</summary>
-    public static IReadOnlyList<TouchButton> Line { get; } = [GlanceBack, LetPast, LineUpAgain, NextLevel];
+    public static IReadOnlyList<TouchButton> Line { get; } = [GlanceBack, LetPast, Phone, LineUpAgain, NextLevel];
 
     /// <summary>The crowd's buttons.</summary>
     public static IReadOnlyList<TouchButton> Crowd { get; } = [GlanceBack, Wave, CallOut, LineUpAgain, NextLevel];

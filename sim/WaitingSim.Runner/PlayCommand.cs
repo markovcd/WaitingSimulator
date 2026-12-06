@@ -108,7 +108,7 @@ internal static class PlayCommand
                     kickedOut = kicked,
                     turnedAway,
                     seconds = endedSeconds,
-                    tally = new { tally.Bumps, tally.GapsLeftOpen, tally.PlacesLost, tally.CuttersLetIn, tally.MissedCutIns, tally.CutIns, tally.NoTickets, tally.ServedAhead, tally.FalseClaims, tally.TalksListened, tally.TalksIgnored, tally.PeopleLetPast },
+                    tally = new { tally.Bumps, tally.GapsLeftOpen, tally.PlacesLost, tally.CuttersLetIn, tally.MissedCutIns, tally.CutIns, tally.NoTickets, tally.ServedAhead, tally.FalseClaims, tally.TalksListened, tally.TalksIgnored, tally.PeopleLetPast, tally.MessagesRead, tally.PhoneTicks },
                     worst,
                     score = score?.Points,
                     stamp = score?.Stamp,

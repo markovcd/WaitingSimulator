@@ -69,6 +69,8 @@ public sealed partial class Client : Node3D
     private MeshInstance3D? heldMarker;
     private MeshInstance3D? ticket;
     private Label3D? speech;
+    private CanvasLayer? phone;
+    private Label? phoneScreen;
     private readonly List<AudioStreamPlayer3D> voices = [];
 
     /// <inheritdoc/>
@@ -145,10 +147,12 @@ public sealed partial class Client : Node3D
         head.Turn(-look.X * turn, -look.Y * turn);
         var swipe = (touch?.TakeLook() ?? Vector2.Zero) * Controls.TouchRadiansPerPixel;
         head.Turn(-swipe.X, -swipe.Y);
-        head.GlancingBack = Input.IsActionPressed(Controls.GlanceBack);
+        var phoneHeld = Input.IsActionPressed(Controls.Phone);
+        head.GlancingBack = Input.IsActionPressed(Controls.GlanceBack) && !phoneHeld;
         var stick = Input.GetVector(Controls.MoveLeft, Controls.MoveRight, Controls.MoveForward, Controls.MoveBack);
         var ended = Ended();
-        var events = driver.Advance(delta, ended ? Command.Idle : Floor.Walk(new(stick.X, stick.Y), head.Yaw) with { GlancingBack = head.GlancingBack, LetPast = Input.IsActionJustPressed(Controls.LetPast) });
+        var events = driver.Advance(delta, ended ? Command.Idle : Floor.Walk(new(stick.X, stick.Y), head.Yaw) with { GlancingBack = head.GlancingBack, LetPast = Input.IsActionJustPressed(Controls.LetPast), Phone = phoneHeld });
+        head.RaisePhone(phoneHeld && !ended, (float)delta);
         AddNewcomers();
         if (!ended && Ended())
         {
@@ -330,6 +334,7 @@ public sealed partial class Client : Node3D
         heldMarker = Scenery.HeldMarker(this, marking);
         ticket = Scenery.Ticket(this);
         speech = Scenery.SpeechBubble(this);
+        (phone, phoneScreen) = Scenery.Phone(this);
 
         foreach (var tone in Sounds.All())
         {
@@ -410,6 +415,11 @@ public sealed partial class Client : Node3D
         // The player's eyes only stumble; a swaying camera would read as the game, not the person.
         var player = driver.Current.Agents[level!.Player.Value];
         camera!.Position = Floor.ToWorld(driver.Position(player.Id), Figure.EyeHeight);
-        camera.Rotation = new Vector3(head!.Pitch - motion!.PoseOf(player, now).Lean, head.ViewYaw, 0f);
+        camera.Rotation = new Vector3(head!.ViewPitch - motion!.PoseOf(player, now).Lean, head.ViewYaw, 0f);
+        Scenery.RaisePhone(phone!, GetViewport().GetVisibleRect().Size, head.PhoneRaised);
+        if (phone!.Visible)
+        {
+            phoneScreen!.Text = PhoneScreen.Text(player, driver.Current.Tick);
+        }
     }
 }

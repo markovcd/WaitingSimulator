@@ -25,6 +25,7 @@ internal static class Controls
     public static readonly StringName LineUpAgain = "line_up_again";
     public static readonly StringName CycleDifficulty = "cycle_difficulty";
     public static readonly StringName ReloadTuning = "reload_tuning";
+    public static readonly StringName Phone = "phone";
 
     /// <summary>Radians the head turns per pixel of mouse movement.</summary>
     public const float MouseRadiansPerPixel = 0.0025f;
@@ -59,6 +60,7 @@ internal static class Controls
         Add(CallOut, Key(Godot.Key.E), new InputEventJoypadButton { ButtonIndex = JoyButton.X });
         Add(Wave, Key(Godot.Key.F), new InputEventJoypadButton { ButtonIndex = JoyButton.Y });
         Add(NextLevel, Key(Godot.Key.F6));
+        Add(Phone, Key(Godot.Key.Tab), new InputEventJoypadButton { ButtonIndex = JoyButton.RightShoulder });
         Add(GlanceBack, Key(Godot.Key.Q), new InputEventMouseButton { ButtonIndex = MouseButton.Right }, new InputEventJoypadButton { ButtonIndex = JoyButton.LeftShoulder });
     }
 
