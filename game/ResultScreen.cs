@@ -13,7 +13,8 @@ internal static class ResultScreen
 {
     private const string AgainLine = "\nPRESS R OR START TO LINE UP AGAIN";
 
-    public static string Text(AgentSnapshot player, Score? score)
+    /// <summary>The result of <paramref name="player"/>'s run, with its <paramref name="score"/> in arcade beside <paramref name="best"/>, the best before it, if there was one.</summary>
+    public static string Text(AgentSnapshot player, Score? score, int? best)
     {
         ArgumentNullException.ThrowIfNull(player);
         var kicked = player.KickedOutAt is { } kickedAt && !(player.ReachedCounterAt < kickedAt);
@@ -37,7 +38,7 @@ internal static class ResultScreen
         Row(text, "TIMES CUT IN", tally.CutIns);
         if (score is not null)
         {
-            Scored(text, score);
+            Scored(text, score, best);
         }
 
         text.Append(AgainLine);
@@ -63,7 +64,7 @@ internal static class ResultScreen
     };
 
     /// <summary>The score's lines, its total and its stamp, under the tally.</summary>
-    private static void Scored(StringBuilder text, Score score)
+    private static void Scored(StringBuilder text, Score score, int? best)
     {
         text.Append('\n');
         foreach (var line in score.Lines)
@@ -74,6 +75,9 @@ internal static class ResultScreen
 
         text.Append(CultureInfo.InvariantCulture, $"{"SCORE",-24}{score.Points,5}\n");
         text.Append(CultureInfo.InvariantCulture, $"{"STAMP",-24}{score.Stamp}\n");
+        text.Append(score.Points > best || (best is null && score.Lines.Count > 0)
+            ? "NEW BEST\n"
+            : string.Create(CultureInfo.InvariantCulture, $"{"BEST",-24}{best,5}\n"));
     }
 
     /// <summary>The same for a crowd: served, or moved out by staff someone called on the player, and the crowd's mistakes.</summary>

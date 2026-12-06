@@ -38,6 +38,12 @@ public sealed partial class Client : Node3D
     /// <summary>Where the settings that outlive a launch are kept, in the user's folder Godot gives the game.</summary>
     private const string SettingsPath = "user://settings.json";
 
+    /// <summary>Where the player's bests are kept.</summary>
+    private const string BestsPath = "user://bests.json";
+
+    // Loaded once, the first time a run ends, and kept as they improve.
+    private static Bests? bests;
+
     // Data a reload read, and its notice, handed to the scene it restarts.
     private static (GameData Data, string Notice)? reloaded;
 
@@ -146,7 +152,9 @@ public sealed partial class Client : Node3D
         AddNewcomers();
         if (!ended && Ended())
         {
-            result!.Text = ResultScreen.Text(driver.Current.Agents[level.Player.Value], tuning.Score is { } scoring ? Score.Of(driver.Current.Agents[level.Player.Value], scoring) : null);
+            var you = driver.Current.Agents[level.Player.Value];
+            var score = tuning.Score is { } scoring ? Score.Of(you, scoring) : null;
+            result!.Text = ResultScreen.Text(you, score, score is null ? null : Keep(score));
             result.Visible = true;
         }
 
@@ -215,6 +223,41 @@ public sealed partial class Client : Node3D
     }
 
     internal static Difficulty Difficulty => difficulty ?? Difficulty.Normal;
+
+    /// <summary>Keeps <paramref name="score"/> as the level's best on this difficulty if it beats it; returns the best before it.</summary>
+    private static int? Keep(Score score)
+    {
+        var path = ProjectSettings.GlobalizePath(BestsPath);
+        if (bests is null)
+        {
+            var (loaded, problem) = Bests.Load(path);
+            if (problem is not null)
+            {
+                GD.PrintErr(problem);
+            }
+
+            bests = loaded;
+        }
+
+        var played = Levels.Playing ?? Levels.Default;
+        var before = bests.Of(played, Difficulty)?.Points;
+        if (score.Lines.Count == 0)
+        {
+            return before;
+        }
+
+        var (kept, beaten) = bests.With(played, Difficulty, score.Points, score.Stamp);
+        if (beaten)
+        {
+            bests = kept;
+            foreach (var problem in Bests.Save(path, kept))
+            {
+                GD.PrintErr(problem);
+            }
+        }
+
+        return before;
+    }
 
     /// <summary>Moves to the next difficulty and remembers it for the next launch; returns the notice saying which.</summary>
     internal static string CycleDifficulty()

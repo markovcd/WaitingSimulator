@@ -64,6 +64,7 @@ Prefer the domain's words over the framework's. Code names are filled in as the 
 | **score** | What an arcade run is worth: points for being served, less a price per mistake, plus a reward per courtesy. | `Score`, `ScoreTuning` | points total, rating |
 | **courtesy** | Something kind the player did that the score rewards: listening to small talk, letting someone past. | `Tally.TalksListened`, `Tally.PeopleLetPast` | good deed, bonus |
 | **stamp** | The deadpan word a score earns ("CORRECT", "NOTED"); a run that was not served is VOID. | `Stamp` | grade, rank |
+| **best** | The player's highest score at a level or campaign day on one difficulty, kept between launches. | `Best`, `Bests` | record (ruled out with *tally*), high score |
 | **result screen** | What shows once the player reaches the counter: the clerk's line, the time in line and the tally. | `ResultScreen` | game over screen |
 | **clerk** | The person at the counter who ends a level with one line. | | NPC at the desk |
 | **twist** | A seeded alternative outcome at the counter ("Wrong queue."). | | |
