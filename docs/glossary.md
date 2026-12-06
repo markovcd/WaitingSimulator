@@ -20,6 +20,10 @@ Prefer the domain's words over the framework's. Code names are filled in as the 
 | **mode** | The rules wrapper around a level: campaign or arcade. | | game type |
 | **campaign** | The mode where a day of errands runs in order and state carries over. | | story mode |
 | **arcade** | The mode where any level is played alone, scored, with no carry-over. | | |
+| **day** | One campaign: its errands in order, a clock from opening to closing, and the points earned. | `Day`, `DayPlan` | run (a run is one level played), chapter |
+| **errand** | One stop of a day: the level played there and any twist it has. | `Errand` | mission, quest |
+| **twist** | The clerk turning you away the first time you are served at an errand, sending you to the back. | `Errand.Twist`, `DayNext.Twisted` | wrong window (in code), gotcha |
+| **menu** | The title screen the game opens on, where a mode and a level are picked. | `Menu`, `MenuItems` | lobby, main screen |
 | **line** | The queue of agents a line level is about. | | queue (in prose) |
 | **newcomer** | An agent that arrives at the entrance mid-level and joins the back of the line. | `Arrived`, `LineStep.Arriving` | latecomer, spawn |
 | **entrance** | Where a level's newcomers arrive. | `Level.Entrance` | door, spawn point |

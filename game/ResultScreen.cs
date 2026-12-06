@@ -11,10 +11,14 @@ namespace WaitingSimulator.Game;
 /// </summary>
 internal static class ResultScreen
 {
-    private const string AgainLine = "\nPRESS R OR START TO LINE UP AGAIN";
+    /// <summary>What ends an arcade result: how to play the level again, or go back to the menu.</summary>
+    public const string Again = "\nR OR START: LINE UP AGAIN    ESC: MENU";
 
-    /// <summary>The result of <paramref name="player"/>'s run, with its <paramref name="score"/> in arcade beside <paramref name="best"/>, the best before it, if there was one.</summary>
-    public static string Text(AgentSnapshot player, Score? score, int? best)
+    /// <summary>
+    /// The result of <paramref name="player"/>'s run, with its <paramref name="score"/> beside <paramref name="best"/>, the
+    /// best before it, if there was one. A <paramref name="twist"/> is what the clerk said instead of serving them.
+    /// </summary>
+    public static string Text(AgentSnapshot player, Score? score, int? best, string? twist = null)
     {
         ArgumentNullException.ThrowIfNull(player);
         var kicked = player.KickedOutAt is { } kickedAt && !(player.ReachedCounterAt < kickedAt);
@@ -28,7 +32,7 @@ internal static class ResultScreen
         var text = new StringBuilder();
         text.Append(kicked
             ? "\"EXCUSE ME.\" THE PERSON BEHIND PUSHES PAST YOU.\n\nKICKED OUT\n"
-            : string.Create(CultureInfo.InvariantCulture, $"CLERK: \"{ClerkLines.For(tally.Worst)}\"\n\n{(turned ? "NO TICKET" : "SERVED")}\n"));
+            : string.Create(CultureInfo.InvariantCulture, $"CLERK: \"{twist ?? ClerkLines.For(tally.Worst)}\"\n\n{(turned ? "NO TICKET" : twist is not null ? "QUEUE AGAIN" : "SERVED")}\n"));
         Time(text, "TIME IN LINE", ended);
         Row(text, "BUMPS", tally.Bumps);
         Row(text, "GAPS LEFT OPEN", tally.GapsLeftOpen);
@@ -41,7 +45,6 @@ internal static class ResultScreen
             Scored(text, score, best);
         }
 
-        text.Append(AgainLine);
         return text.ToString();
     }
 
@@ -100,7 +103,7 @@ internal static class ResultScreen
         Time(text, "TIME IN THE CROWD", ended);
         Row(text, "SERVED AHEAD OF SOMEONE", tally.ServedAhead);
         Row(text, "FALSE \"I WAS HERE FIRST\"", tally.FalseClaims);
-        text.Append(AgainLine);
+        text.Append(Again);
         return text.ToString();
     }
 

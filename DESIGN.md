@@ -35,9 +35,11 @@ Working title: **Waiting Simulator 2026** (earlier: Line Simulator 2026).
 - State carries over: phone battery, fatigue, reputation, paperwork.
 - Soft failure: getting kicked out puts you at the back of the line and costs time, which pushes the rest of the day later, so a bad morning snowballs.
 - Home of the story and the deadpan humor.
+- **As built:** the day is `data/days/errands.json`: the post office, the pharmacy, then airport security, from 09:00, closing at 17:00. Each minute of play moves the day's clock on by half a minute, and getting to the next errand takes 40 more. Being kicked out or turned away sends you to the back of the same line with the time gone. The post office has a twist: the first time you are served there, the clerk sends you to the back again (§9). Once the clock passes closing, everything is closed and the day ends with what it earned; with every errand done, the day's points are kept as its best. A stop starts with the time, the errand and closing time on screen, and Esc on a result gives up the day. Fatigue, reputation and paperwork do not carry over yet.
 
 ### Arcade: individual levels
 - Pick any line or room level from a menu. No carry-over.
+- **The menu (as built):** the game opens on a title menu: the campaign, each level for arcade with its best on the current difficulty, the difficulty, and quit. Esc on a result screen goes back to it. `-- --level` and `-- --smoke` skip it, and `-- --day` starts the campaign.
 - Hard failure: kicked out ends the run.
 - Score chasing (time survived, patience hits taken, distractions handled).
 - Unlockable levels and modifiers (faster line, grumpier neighbor, louder room).
@@ -223,6 +225,7 @@ Mode behavior:
 - Twists are seeded per level (not random per run) so leaderboards stay comparable and players can learn.
 
 Prototype scope: "reach the counter, clerk says one line, result screen." Add twists after the core loop feels good.
+- **Twists (as built):** an errand in a campaign day may carry a twist, the clerk's line the first time you are served there ("Registered letters are window two. Window two is closed. Please queue here."). The result says QUEUE AGAIN with no score, and the day sends you to the back of the same line. Twists are part of the day's file, so every run of a day meets the same ones; arcade has none yet.
 - Reaching the counter means stepping right up to it at the front of the line, about as close as a bump to a person.
 - Penalized success in the prototype: the clerk's line names the worst mistake made on the way (cutting in, a failed cut in, a lost place, a gap left open past its grace window, a bump), otherwise a flat "Next.". The result screen shows the time in line and every mistake counted.
 
@@ -308,7 +311,7 @@ Differentiator: the gap-and-patience loop, the person behind you as a character,
 - Save-a-spot item, cutter risk while away
 - Personality assignment rules
 - Line mood (shared annoyance)
-- Wrong-window twists and carry-over effects
+- Carry-over effects beyond the clock (fatigue, reputation, paperwork), and twists in arcade
 - Multiplayer
 
 ## 18. Suggested First Prototype

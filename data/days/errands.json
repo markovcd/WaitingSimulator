@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "title": "A Day of Errands",
+  "startsAt": "09:00",
+  "closesAt": "17:00",
+  "travelMinutes": 40,
+  "minutesPerSecond": 0.5,
+  "errands": [
+    { "level": "post-office", "twist": "Registered letters are window two. Window two is closed. Please queue here." },
+    { "level": "pharmacy" },
+    { "level": "airport-security" }
+  ]
+}

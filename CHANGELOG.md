@@ -22,6 +22,8 @@
 - F5 reloads the tuning and restarts the level on it.
 - A crowd at a deli counter, a second kind of level: no line, the clerk serves whoever catches their eye, and everyone remembers who was there first. The crowd is big, presses and sways, and a shove ripples through it.
 - F6 moves to the next level.
+- A title menu: the campaign, each level for arcade with its best, the difficulty, and quit.
+- A campaign, A Day of Errands: the post office, the pharmacy and airport security against a clock that closes at five, where a bad morning makes for a late afternoon and the post office sends you to the back once.
 - An Android build for playtesting on a phone, with on-screen touch controls.
 - Two more line levels: a pharmacy with an L-shaped line, and airport security, a long switchback between belts. Each room has its own colors, furniture and posters that spell out its unwritten rules.
 - Hold Tab to look at your phone: it buzzes with messages worth points to read, and screen time scores too, but the line moves on while you look down.

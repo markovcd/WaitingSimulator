@@ -32,17 +32,14 @@ public sealed partial class Client : Node3D
     // The difficulty outlives the scene, so lining up again keeps the one the player picked.
     private static Difficulty? difficulty;
 
-    private const string LineScene = "res://Client.tscn";
+    /// <summary>How long the errand's heading stays up as a stop starts.</summary>
+    private const double DaySeconds = 6;
+
+    internal const string LineScene = "res://Client.tscn";
     private const string CrowdScene = "res://Crowd.tscn";
 
     /// <summary>Where the settings that outlive a launch are kept, in the user's folder Godot gives the game.</summary>
     private const string SettingsPath = "user://settings.json";
-
-    /// <summary>Where the player's bests are kept.</summary>
-    private const string BestsPath = "user://bests.json";
-
-    // Loaded once, the first time a run ends, and kept as they improve.
-    private static Bests? bests;
 
     // Data a reload read, and its notice, handed to the scene it restarts.
     private static (GameData Data, string Notice)? reloaded;
@@ -128,6 +125,10 @@ public sealed partial class Client : Node3D
             Notify(said);
             reloaded = null;
         }
+        else if (Campaign.Running is { } day && !smoke)
+        {
+            Notify(DayScreen.Heading(day, name => Levels.Dressing(DataFolder(), name).Dressing.Title), DaySeconds);
+        }
 
         Place();
         if (!smoke)
@@ -158,9 +159,7 @@ public sealed partial class Client : Node3D
         AddNewcomers();
         if (!ended && Ended())
         {
-            var you = driver.Current.Agents[level.Player.Value];
-            var score = tuning.Score is { } scoring ? Score.Of(you, scoring) : null;
-            result!.Text = ResultScreen.Text(you, score, score is null ? null : Keep(score));
+            result!.Text = Finished(driver.Current.Agents[level.Player.Value]);
             result.Visible = true;
         }
 
@@ -200,13 +199,17 @@ public sealed partial class Client : Node3D
         }
         else if (@event.IsActionPressed(Controls.LineUpAgain) && Ended())
         {
-            GetTree().ReloadCurrentScene();
+            GoOn(GetTree());
+        }
+        else if (@event.IsActionPressed("ui_cancel") && Ended())
+        {
+            ToMenu(GetTree());
         }
         else if (@event.IsActionPressed(Controls.ReloadTuning))
         {
             Reload();
         }
-        else if (@event.IsActionPressed(Controls.NextLevel))
+        else if (@event.IsActionPressed(Controls.NextLevel) && Campaign.Running is null)
         {
             PlayNext(GetTree());
         }
@@ -230,41 +233,6 @@ public sealed partial class Client : Node3D
 
     internal static Difficulty Difficulty => difficulty ?? Difficulty.Normal;
 
-    /// <summary>Keeps <paramref name="score"/> as the level's best on this difficulty if it beats it; returns the best before it.</summary>
-    private static int? Keep(Score score)
-    {
-        var path = ProjectSettings.GlobalizePath(BestsPath);
-        if (bests is null)
-        {
-            var (loaded, problem) = Bests.Load(path);
-            if (problem is not null)
-            {
-                GD.PrintErr(problem);
-            }
-
-            bests = loaded;
-        }
-
-        var played = Levels.Playing ?? Levels.Default;
-        var before = bests.Of(played, Difficulty)?.Points;
-        if (score.Lines.Count == 0)
-        {
-            return before;
-        }
-
-        var (kept, beaten) = bests.With(played, Difficulty, score.Points, score.Stamp);
-        if (beaten)
-        {
-            bests = kept;
-            foreach (var problem in Bests.Save(path, kept))
-            {
-                GD.PrintErr(problem);
-            }
-        }
-
-        return before;
-    }
-
     /// <summary>Moves to the next difficulty and remembers it for the next launch; returns the notice saying which.</summary>
     internal static string CycleDifficulty()
     {
@@ -277,12 +245,71 @@ public sealed partial class Client : Node3D
         return $"DIFFICULTY: {Difficulties.Name(Difficulty).ToUpperInvariant()}";
     }
 
+    /// <summary>
+    /// The result screen for <paramref name="you"/> once the level has ended: in arcade, with the score and the best kept;
+    /// in the campaign, with what the day does next.
+    /// </summary>
+    private string Finished(AgentSnapshot you)
+    {
+        var score = tuning!.Score is { } scoring ? Score.Of(you, scoring) : null;
+        var played = Levels.Playing ?? Levels.Default;
+        if (Campaign.Running is null)
+        {
+            return ResultScreen.Text(you, score, score is null ? null : BestsKept.Keep(played, Difficulty, score)) + ResultScreen.Again;
+        }
+
+        var ended = you.ReachedCounterAt ?? you.KickedOutAt ?? you.TurnedAwayAt ?? driver!.Current.Tick;
+        var served = score is { Lines.Count: > 0 };
+        var errand = Campaign.Running.Current;
+        var day = Campaign.Finish(served ? StopOutcome.Served : StopOutcome.Failed, ended, score?.Points ?? 0);
+        var twisted = day.Next == DayNext.Twisted;
+        var best = day.Next == DayNext.Done ? BestsKept.Keep(Campaign.DayName, Difficulty, day.Points, "DAY DONE") : null;
+        return ResultScreen.Text(you, twisted ? null : score, null, twisted ? errand.Twist : null)
+            + DayScreen.Text(day, level => Levels.Dressing(DataFolder(), level).Dressing.Title, best);
+    }
+
+    /// <summary>After a result: the same level again in arcade; in the campaign, the day's next stop, or the menu once the day is over.</summary>
+    internal static void GoOn(SceneTree tree)
+    {
+        if (Campaign.Running is not { } day)
+        {
+            tree.ReloadCurrentScene();
+            return;
+        }
+
+        if (day.Over)
+        {
+            ToMenu(tree);
+            return;
+        }
+
+        Levels.Playing = day.Current.Level;
+        reloaded = null;
+        tree.CallDeferred(SceneTree.MethodName.ChangeSceneToFile, Levels.IsCrowd(DataFolder(), Levels.Playing) ? CrowdScene : LineScene);
+    }
+
+    /// <summary>Back to the title menu, giving up any day in progress.</summary>
+    internal static void ToMenu(SceneTree tree)
+    {
+        Campaign.Stop();
+        reloaded = null;
+        tree.CallDeferred(SceneTree.MethodName.ChangeSceneToFile, Menu.Scene);
+    }
+
+    /// <summary>Plays <paramref name="name"/> in arcade, in the scene its kind plays in.</summary>
+    internal static void Play(SceneTree tree, string name)
+    {
+        Levels.Playing = name;
+        reloaded = null;
+        tree.CallDeferred(SceneTree.MethodName.ChangeSceneToFile, Levels.IsCrowd(DataFolder(), name) ? CrowdScene : LineScene);
+    }
+
     /// <summary>Starts the next level in <c>data/levels/</c>, in the scene its kind plays in.</summary>
     internal static void PlayNext(SceneTree tree)
     {
         Levels.Playing = Levels.Next(DataFolder(), Levels.Playing ?? Levels.Default);
         reloaded = null;
-        tree.ChangeSceneToFile(Levels.IsCrowd(DataFolder(), Levels.Playing) ? CrowdScene : LineScene);
+        tree.CallDeferred(SceneTree.MethodName.ChangeSceneToFile, Levels.IsCrowd(DataFolder(), Levels.Playing) ? CrowdScene : LineScene);
     }
 
     /// <summary>Shows <paramref name="text"/> under the HUD for <paramref name="seconds"/>.</summary>

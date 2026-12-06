@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Waiting Simulator 2026"
-run/main_scene="res://Client.tscn"
+run/main_scene="res://Menu.tscn"
 config/features=PackedStringArray("4.7", "C#")
 
 [dotnet]

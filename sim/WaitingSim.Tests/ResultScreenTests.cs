@@ -69,6 +69,14 @@ public sealed class ResultScreenTests
         Assert.All(Enum.GetValues<ScoreItem>(), item => Assert.False(string.IsNullOrWhiteSpace(ResultScreen.Label(item))));
 
     [Fact]
+    public void A_twist_has_the_clerk_say_it_and_the_player_queue_again()
+    {
+        var text = ResultScreen.Text(Player(default, reachedAt: 60), score: null, best: null, twist: "Window two is closed.");
+
+        Assert.StartsWith("CLERK: \"Window two is closed.\"\n\nQUEUE AGAIN\n", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void There_is_no_result_before_the_counter()
     {
         Assert.Throws<ArgumentException>(() => ResultScreen.Text(Player(default, reachedAt: null), score: null, best: null));

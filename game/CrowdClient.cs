@@ -143,7 +143,11 @@ public sealed partial class CrowdClient : Node3D
         }
         else if (@event.IsActionPressed(Controls.LineUpAgain) && Ended())
         {
-            GetTree().ReloadCurrentScene();
+            Client.GoOn(GetTree());
+        }
+        else if (@event.IsActionPressed("ui_cancel") && Ended())
+        {
+            Client.ToMenu(GetTree());
         }
         else if (@event.IsActionPressed(Controls.ReloadTuning))
         {
