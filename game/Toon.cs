@@ -48,6 +48,22 @@ internal static class Toon
         return material;
     }
 
+    /// <summary>A material of its own for a ceiling of <paramref name="color"/> laid in tiles <paramref name="size"/> meters across, giving off <paramref name="glow"/>.</summary>
+    public static ShaderMaterial TiledGlowing(Color color, float size, float glow)
+    {
+        var material = Tiled(color, size);
+        material.SetShaderParameter("glow", glow);
+        return material;
+    }
+
+    /// <summary>A wall of <paramref name="color"/>, darker below <paramref name="height"/> meters, with ink edges.</summary>
+    public static ShaderMaterial Wainscoted(Color color, float height)
+    {
+        var material = (ShaderMaterial)Of(color, Edging.Square).Duplicate();
+        material.SetShaderParameter("wainscot", height);
+        return material;
+    }
+
     /// <summary>A material for <paramref name="color"/> that gives off <paramref name="glow"/> of its color, lit or not.</summary>
     public static ShaderMaterial Glowing(Color color, float glow)
     {

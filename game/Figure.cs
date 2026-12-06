@@ -96,7 +96,7 @@ internal static class Figure
         Loft("Cap", OnHead(HeadCenter), Limb.Head, Swatch.Gear,
             [new(0.05f, 0.1f, 0.112f, 0.018f), new(0.075f, 0.098f, 0.118f, 0.006f), new(0.1f, 0.078f, 0.1f), new(0.11f, 0.05f, 0.064f)], Wear.Cap),
         new("Brim", PartShape.Box, new(0.17f, 0.014f, 0.09f), OnHead(new(0f, 1.672f, -0.125f)), Limb.Head, Swatch.Gear, Wear: Wear.Cap),
-        Loft("Hood", new(0f, 1.47f, 0.11f), Limb.Body, Swatch.Shirt, [new(-0.05f, 0.1f, 0.03f), new(0f, 0.15f, 0.05f), new(0.05f, 0.13f, 0.04f, -0.01f)], Wear.Hood),
+        Loft("Hood", new(0f, 1.46f, 0.1f), Limb.Body, Swatch.Shirt, [new(-0.05f, 0.08f, 0.025f), new(0f, 0.12f, 0.04f), new(0.04f, 0.1f, 0.035f, -0.008f)], Wear.Hood),
         new("Backpack", PartShape.Box, new(0.28f, 0.36f, 0.08f), new(0f, 1.2f, 0.14f), Limb.Body, Swatch.Gear, Wear: Wear.Backpack),
         new("Nose", PartShape.Box, new(0.028f, 0.04f, 0.03f), OnHead(new(0f, 1.59f, -0.108f)), Limb.Head, Swatch.Skin),
         new(LeftEye, PartShape.Box, new(0.025f, 0.02f, 0.02f), OnHead(new(-0.038f, 1.625f, -0.1f)), Limb.Head, Swatch.Features),

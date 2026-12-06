@@ -17,6 +17,12 @@ internal static class Furniture
 
     private const float WallHeight = 3f;
     private const float WallDepth = 0.2f;
+
+    /// <summary>How high the darker lower part of each wall reaches, in meters.</summary>
+    private const float WainscotHeight = 1f;
+
+    /// <summary>How wide the ceiling's tiles are, in meters.</summary>
+    private const float CeilingTile = 0.6f;
     private const float SignHeight = 2.3f;
     private const float PostHeight = 0.95f;
     private const float GlassHeight = 0.4f;
@@ -119,7 +125,7 @@ internal static class Furniture
             Rotation = new Vector3(0f, Floor.YawFacing(-towardCustomers), 0f),
         };
         parent.AddChild(room);
-        var wall = Toon.Of(Scenery.ToColor(palette.Wall), Edging.Square);
+        var wall = Toon.Wainscoted(Scenery.ToColor(palette.Wall), WainscotHeight);
         var glass = Toon.Glowing(WindowColor, 0.5f);
         var width = (SetDressing.RoomHalfWidth * 2f) + WallDepth;
         room.AddChild(new MeshInstance3D
@@ -184,7 +190,7 @@ internal static class Furniture
         {
             Name = "Ceiling",
             Mesh = new BoxMesh { Size = new Vector3(width, WallDepth, SetDressing.RoomLength) },
-            MaterialOverride = Toon.Glowing(CeilingColor, 0.4f),
+            MaterialOverride = Toon.TiledGlowing(CeilingColor, CeilingTile, 0.3f),
             Position = new Vector3(0f, WallHeight + (WallDepth / 2f), SetDressing.RoomLength / 2f),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
