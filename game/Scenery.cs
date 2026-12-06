@@ -207,6 +207,12 @@ internal static class Scenery
         return figure;
     }
 
+    /// <summary>How loud footsteps are next to voices, in decibels: heard, not noticed.</summary>
+    private const float FeetDb = -9f;
+
+    /// <summary>How loud the room is, in decibels: under everything.</summary>
+    private const float RoomDb = -14f;
+
     /// <summary>A voice at <paramref name="parent"/>'s spot, for its cues.</summary>
     public static AudioStreamPlayer3D Voice(Node3D parent)
     {
@@ -215,13 +221,34 @@ internal static class Scenery
         return voice;
     }
 
-    /// <summary><paramref name="tone"/> as a sound a voice can play.</summary>
-    public static AudioStreamWav Sound(Tone tone) => new()
+    /// <summary>Where <paramref name="parent"/>'s footsteps sound from: its feet.</summary>
+    public static AudioStreamPlayer3D Feet(Node3D parent)
+    {
+        var feet = new AudioStreamPlayer3D { Name = "Feet", VolumeDb = FeetDb };
+        parent.AddChild(feet);
+        return feet;
+    }
+
+    /// <summary>The room's sound, looping under everything from the start.</summary>
+    public static void RoomTone(Node parent)
+    {
+        var samples = Sounds.Make(new Sound(SoundName.Room, 0));
+        var stream = Sound(samples);
+        stream.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+        stream.LoopEnd = samples.Length;
+        var player = new AudioStreamPlayer { Name = "Room", Stream = stream, VolumeDb = RoomDb, Autoplay = true };
+        parent.AddChild(player);
+    }
+
+    /// <summary><paramref name="sound"/> as a stream a voice can play.</summary>
+    public static AudioStreamWav Sound(Sound sound) => Sound(Sounds.Make(sound));
+
+    private static AudioStreamWav Sound(float[] samples) => new()
     {
         Format = AudioStreamWav.FormatEnum.Format16Bits,
-        MixRate = Tone.MixRate,
+        MixRate = Synth.MixRate,
         Stereo = false,
-        Data = tone.Pcm16(),
+        Data = Synth.Pcm16(samples),
     };
 
     /// <summary>The debug overlay, hidden until toggled: a label in the top left corner, over the 3D view.</summary>

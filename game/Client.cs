@@ -44,7 +44,9 @@ public sealed partial class Client : Node3D
     // Data a reload read, and its notice, handed to the scene it restarts.
     private static (GameData Data, string Notice)? reloaded;
 
-    private readonly Dictionary<Tone, AudioStreamWav> sounds = [];
+    private readonly Dictionary<Sound, AudioStreamWav> sounds = [];
+    private readonly List<AudioStreamPlayer3D> feet = [];
+    private readonly Footfalls footfalls = new();
     private bool smoke;
     private CameraView view;
     private int frames;
@@ -172,6 +174,7 @@ public sealed partial class Client : Node3D
         }
 
         Place();
+        Walk();
         howToPlay!.Visible = !Ended() && HowToPlay.Shown(driver.Current, level);
         hud!.Text = Ended() ? "" : Hud.Text(driver.Current, level.Player, tuning, Difficulty);
         noticeLeft -= delta;
@@ -392,10 +395,12 @@ public sealed partial class Client : Node3D
         speech = Scenery.SpeechBubble(this);
         (phone, phoneScreen) = Scenery.Phone(this);
 
-        foreach (var tone in Sounds.All())
+        foreach (var sound in Sounds.All())
         {
-            sounds[tone] = Scenery.Sound(tone);
+            sounds[sound] = Scenery.Sound(sound);
         }
+
+        Scenery.RoomTone(this);
 
         camera = new Camera3D { Name = "Eyes", Current = true };
         AddChild(camera);
@@ -422,6 +427,7 @@ public sealed partial class Client : Node3D
             {
                 bodies.Add(null);
                 voices.Add(Scenery.Voice(camera!));
+                feet.Add(Scenery.Feet(camera!));
                 continue;
             }
 
@@ -429,10 +435,24 @@ public sealed partial class Client : Node3D
             AddChild(body.Root);
             bodies.Add(body);
             voices.Add(Scenery.Voice(body.Root));
+            feet.Add(Scenery.Feet(body.Root));
         }
     }
 
     /// <summary>Puts every body and the eyes where the sim has them this frame, each body facing the front and posed.</summary>
+    /// <summary>Plays a footstep for each agent whose foot came down this frame.</summary>
+    private void Walk()
+    {
+        foreach (var agent in driver!.Current.Agents)
+        {
+            if (agent.Step != LineStep.Gone && footfalls.Stepped(agent.Id, driver.Position(agent.Id)))
+            {
+                feet[agent.Id.Value].Stream = sounds[new Sound(SoundName.Step, Sounds.VoiceOf(agent.Id))];
+                feet[agent.Id.Value].Play();
+            }
+        }
+    }
+
     private void Place()
     {
         var now = driver!.ShownTick;
