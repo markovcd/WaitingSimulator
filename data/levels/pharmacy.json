@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "Pharmacy",
+  "seed": 7,
+  "lane": {
+    "points": [[0, 0], [0, 3.6], [3.6, 3.6], [3.6, 10]],
+    "halfWidth": 0.5
+  },
+  "agents": [
+    { "position": [0.0, 0.0], "trait": "anxious" },
+    { "position": [0.0, 0.8], "trait": "patient" },
+    { "position": [0.0, 1.6], "trait": "anxious" },
+    { "position": [0.0, 2.4], "trait": "oblivious" },
+    { "position": [0.0, 3.2] },
+    { "position": [0.4, 3.6], "trait": "anxious" },
+    { "position": [1.2, 3.6], "trait": "passive-aggressive" },
+    { "position": [2.0, 3.6], "trait": "patient" },
+    { "position": [2.8, 3.6], "trait": "anxious" },
+    { "position": [1.8, 2.4], "trait": "aggressive", "cutter": true }
+  ],
+  "player": 4,
+  "clerk": [0, -1.0],
+  "entrance": [5.5, 11.5],
+  "exit": [-3.5, -0.5],
+  "dressing": {
+    "theme": "pharmacy",
+    "sign": "PRESCRIPTIONS",
+    "posters": [
+      "PLEASE KEEP A DISCREET DISTANCE",
+      "ONE CONCERN PER CUSTOMER",
+      "WE CAN SEE YOU ON YOUR PHONE"
+    ]
+  }
+}

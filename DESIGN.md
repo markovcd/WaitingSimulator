@@ -49,7 +49,7 @@ Levels are built once and reused. A level is a scenario; the mode is the rules w
 
 ## 5. Level Types
 
-- **Line levels:** close the gap when the line moves.
+- **Line levels:** close the gap when the line moves. As built: the **post office** (a straight line of twelve, the player ninth), the **pharmacy** (a short L-shaped line along the shelves, an anxious crowd, the player fifth) and **airport security** (a long switchback between belts, the player eleventh of twenty). Each level names the kind of place it is, the sign behind the clerk and the posters on the walls (`dressing` in its file); the posters write the room's unwritten rules down ("A GAP IS AN INVITATION").
 - **Room levels:** listen and watch for your call (number, name, screen, receptionist).
 - **Crowd levels:** get served from a crowd with no visible order, without crossing the people who were there first.
 - **Hybrids:** queue to take a number, then wait in a room listening for it; or get called, then pick the right line for the right window.

@@ -77,6 +77,98 @@ internal static class SetDressing
         return posts;
     }
 
+    /// <summary>How long a freestanding shelf unit is, in meters.</summary>
+    public const float AisleLength = 2.4f;
+
+    /// <summary>How far apart the spots for shelf units are, across and along the room.</summary>
+    private const float AislePitch = 2.6f;
+
+    /// <summary>How much room a shelf unit leaves round itself: to the lane, the way in and the way out.</summary>
+    private const float AisleClearance = 1.6f;
+
+    /// <summary>
+    /// Freestanding shelf units across the open floor of the room round a clerk at <paramref name="clerk"/> facing
+    /// <paramref name="towardCustomers"/>, running the way the room does, each clear of <paramref name="lane"/> and of the
+    /// paths from <paramref name="entrance"/> to the back of the lane and from its front to <paramref name="exit"/>.
+    /// </summary>
+    public static IReadOnlyList<(Vector2 At, Vector2 Along)> Aisles(Lane lane, Vector2 clerk, Vector2 towardCustomers, Vector2? entrance, Vector2? exit)
+    {
+        ArgumentNullException.ThrowIfNull(lane);
+        var forward = Vector2.Normalize(towardCustomers);
+        var right = Right(forward);
+        var paths = new List<(Vector2, Vector2)>();
+        if (entrance is { } way)
+        {
+            paths.Add((way, lane.Points[^1]));
+        }
+
+        if (exit is { } door)
+        {
+            paths.Add((lane.Points[0], door));
+        }
+
+        var aisles = new List<(Vector2, Vector2)>();
+        for (var across = -RoomHalfWidth + AislePitch; across <= RoomHalfWidth - AislePitch; across += AislePitch)
+        {
+            for (var ahead = AislePitch * 1.5f; ahead <= RoomLength - WallBehindClerk - AislePitch; ahead += AislePitch + AisleLength)
+            {
+                var at = clerk + (forward * ahead) + (right * across);
+                var ends = new[] { at - (forward * (AisleLength / 2f)), at, at + (forward * (AisleLength / 2f)) };
+                if (ends.All(end => lane.Measure(end).Off > lane.HalfWidth + AisleClearance && paths.All(path => Distance(end, path) > AisleClearance)))
+                {
+                    aisles.Add((at, forward));
+                }
+            }
+        }
+
+        return aisles;
+    }
+
+    /// <summary>How far <paramref name="point"/> is from the segment <paramref name="path"/>.</summary>
+    private static float Distance(Vector2 point, (Vector2 From, Vector2 To) path)
+    {
+        var along = path.To - path.From;
+        var t = along == Vector2.Zero ? 0f : Math.Clamp(Vector2.Dot(point - path.From, along) / along.LengthSquared(), 0f, 1f);
+        return Vector2.Distance(point, path.From + (along * t));
+    }
+
+    /// <summary>The belts between neighboring posts on the same edge of <paramref name="lane"/>; none jumps a bend that left a post out.</summary>
+    public static IReadOnlyList<(Vector2 From, Vector2 To)> Belts(Lane lane)
+    {
+        ArgumentNullException.ThrowIfNull(lane);
+        var belts = new List<(Vector2, Vector2)>();
+        Vector2?[] last = [null, null];
+        for (var along = PostSpacing / 2f; along <= lane.Length; along += PostSpacing)
+        {
+            var point = lane.PointAt(along);
+            var front = lane.TowardFront(point);
+            var across = new Vector2(-front.Y, front.X) * (lane.HalfWidth + PostClearance);
+            Vector2[] sides = [point + across, point - across];
+            for (var side = 0; side < 2; side++)
+            {
+                var post = sides[side];
+                if (lane.Measure(post).Off < lane.HalfWidth + (PostClearance / 2f))
+                {
+                    last[side] = null;
+                    continue;
+                }
+
+                if (last[side] is { } previous && Vector2.Distance(previous, post) <= PostSpacing * 1.01f && BeltClear(lane, previous, post))
+                {
+                    belts.Add((previous, post));
+                }
+
+                last[side] = post;
+            }
+        }
+
+        return belts;
+    }
+
+    /// <summary>Whether a belt from <paramref name="from"/> to <paramref name="to"/> stays out of the lane along its length.</summary>
+    private static bool BeltClear(Lane lane, Vector2 from, Vector2 to) =>
+        Enumerable.Range(1, 9).All(i => lane.Measure(Vector2.Lerp(from, to, i / 10f)).Off > lane.HalfWidth);
+
     /// <summary>
     /// Where <paramref name="point"/> is in the room of a clerk at <paramref name="clerk"/> facing <paramref name="towardCustomers"/>:
     /// how far in front of the clerk, and how far to the clerk's right.
@@ -87,6 +179,9 @@ internal static class SetDressing
         var offset = point - clerk;
         return new(Vector2.Dot(offset, forward), Vector2.Dot(offset, Right(forward)));
     }
+
+    /// <summary>Whether a room of <paramref name="theme"/> has chairs along a wall; a pharmacy has aisles and an airport its security kit there.</summary>
+    public static bool HasChairs(Theme theme) => theme is Theme.PostOffice;
 
     /// <summary>The chairs along the side wall to the clerk's left, each facing into the room.</summary>
     public static IReadOnlyList<(Vector2 At, Vector2 Facing)> Chairs(Vector2 clerk, Vector2 towardCustomers)

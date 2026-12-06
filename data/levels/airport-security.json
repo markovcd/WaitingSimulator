@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "Airport security",
+  "seed": 11,
+  "lane": {
+    "points": [[0, 0], [0, 8], [3, 8], [3, 1.5], [6, 1.5], [6, 14]],
+    "halfWidth": 0.5
+  },
+  "agents": [
+    { "position": [0.0, 0.0], "trait": "patient" },
+    { "position": [0.0, 0.8], "trait": "oblivious" },
+    { "position": [0.0, 1.6], "trait": "anxious" },
+    { "position": [0.0, 2.4], "trait": "aggressive" },
+    { "position": [0.0, 3.2], "trait": "patient" },
+    { "position": [0.0, 4.0], "trait": "oblivious" },
+    { "position": [0.0, 4.8], "trait": "passive-aggressive" },
+    { "position": [0.0, 5.6], "trait": "anxious" },
+    { "position": [0.0, 6.4], "trait": "patient" },
+    { "position": [0.0, 7.2], "trait": "oblivious" },
+    { "position": [0.0, 8.0] },
+    { "position": [0.8, 8.0], "trait": "anxious" },
+    { "position": [1.6, 8.0], "trait": "aggressive" },
+    { "position": [2.4, 8.0], "trait": "patient" },
+    { "position": [3.0, 7.8], "trait": "oblivious" },
+    { "position": [3.0, 7.0], "trait": "patient" },
+    { "position": [3.0, 6.2], "trait": "anxious" },
+    { "position": [3.0, 5.4], "trait": "passive-aggressive" },
+    { "position": [3.0, 4.6], "trait": "patient" },
+    { "position": [3.0, 3.8], "trait": "oblivious" }
+  ],
+  "player": 10,
+  "clerk": [0, -1.0],
+  "entrance": [6.0, 16.5],
+  "exit": [-4.0, -0.5],
+  "dressing": {
+    "theme": "airport",
+    "sign": "SECURITY CHECK",
+    "posters": [
+      "DO NOT LEAVE BAGS UNATTENDED",
+      "LIQUIDS IN THE TRAY",
+      "FOLLOW THE BELTS",
+      "JOKES ARE NOT PERMITTED"
+    ]
+  }
+}

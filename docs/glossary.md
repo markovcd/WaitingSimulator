@@ -75,6 +75,8 @@ Prefer the domain's words over the framework's. Code names are filled in as the 
 
 | Say | Means | Code | Not |
 |---|---|---|---|
+| **dressing** | What a level file says about how it looks: its title, its theme, the sign behind the clerk and the posters; the sim ignores it. | `Dressing`, `Theme`, `Palette` | skin, decoration |
+| **poster** | A notice on a room's side wall that writes one of its unwritten rules down. | `Dressing.Posters` | sign (the **sign** is the one behind the clerk) |
 | **set dressing** | The client's furniture around a level (counters, the back wall, posts along the lane), placed from level data and only looked at; the sim never sees it. | `SetDressing`, `Furniture` | props |
 | **sim** | The engine-free library that owns every game rule. | `WaitingSim` | engine, backend, model |
 | **client** | The Godot project that shows the sim and turns input into commands. | | frontend, view |

@@ -37,9 +37,7 @@ internal static class Levels
     /// <summary>The level after <paramref name="current"/> in <paramref name="folder"/>'s <c>levels/</c>, by name, back to the first after the last.</summary>
     public static string Next(string folder, string current)
     {
-        var names = Directory.Exists(Path.Combine(folder, "levels"))
-            ? Directory.GetFiles(Path.Combine(folder, "levels"), "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>().Where(IsName).Order(StringComparer.Ordinal).ToList()
-            : [];
+        var names = All(folder);
         return names.Count == 0 ? current : names.FirstOrDefault(name => string.CompareOrdinal(name, current) > 0) ?? names[0];
     }
 
@@ -53,6 +51,27 @@ internal static class Levels
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             return false;
+        }
+    }
+
+    /// <summary>Every level in <paramref name="folder"/>'s <c>levels/</c>, by name.</summary>
+    public static IReadOnlyList<string> All(string folder) =>
+        Directory.Exists(Path.Combine(folder, "levels"))
+            ? [.. Directory.GetFiles(Path.Combine(folder, "levels"), "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>().Where(IsName).Order(StringComparer.Ordinal)]
+            : [];
+
+    /// <summary>How level <paramref name="name"/> in <paramref name="folder"/> looks; problems name the file and field, and a file that cannot be read looks like the default.</summary>
+    public static (Dressing Dressing, IReadOnlyList<string> Problems) Dressing(string folder, string name)
+    {
+        var path = Path.Combine(folder, "levels", name + ".json");
+        try
+        {
+            var (dressing, problems) = Game.Dressing.Parse(File.ReadAllText(path), name);
+            return (dressing, [.. problems.Select(problem => $"{path}: {problem}")]);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return (Game.Dressing.Parse("{}", name).Dressing, [$"{path}: {exception.Message}"]);
         }
     }
 

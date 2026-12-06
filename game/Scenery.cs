@@ -22,7 +22,6 @@ internal static class Scenery
     /// <summary>The warm fill that lights what the sun does not, so the shaded band reads as shade rather than dark.</summary>
     private static readonly Color Ambient = new(1f, 0.97f, 0.92f);
 
-    private static readonly Color FloorColor = new(0.55f, 0.53f, 0.5f);
 
     /// <summary>Washes out the scene behind the result screen, so its text never sits on a face.</summary>
     private static readonly Color ResultBackdrop = new(1f, 1f, 1f, 0.7f);
@@ -30,8 +29,8 @@ internal static class Scenery
     /// <summary>For text laid out in padded columns, which only line up when every character is as wide.</summary>
     private static readonly SystemFont Monospace = new() { FontNames = ["monospace"] };
 
-    /// <summary>Adds the light, the sky and a floor centered on <paramref name="center"/> to <paramref name="parent"/>.</summary>
-    public static void AddRoom(Node parent, Vector3 center)
+    /// <summary>Adds the light, the sky and a floor of <paramref name="floor"/> tiles centered on <paramref name="center"/> to <paramref name="parent"/>.</summary>
+    public static void AddRoom(Node parent, Vector3 center, Paint floor)
     {
         parent.AddChild(new WorldEnvironment
         {
@@ -56,7 +55,7 @@ internal static class Scenery
         {
             Name = "Floor",
             Mesh = new PlaneMesh { Size = new Vector2(FloorSize, FloorSize) },
-            MaterialOverride = Toon.Tiled(FloorColor, FloorTile),
+            MaterialOverride = Toon.Tiled(ToColor(floor), FloorTile),
             Position = center with { Y = 0f },
         });
     }

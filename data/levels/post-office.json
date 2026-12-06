@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "title": "Post office",
   "seed": 1,
   "lane": {
     "points": [[0, 0], [0, 20]],
@@ -22,5 +23,15 @@
   "player": 8,
   "clerk": [0, -1.0],
   "entrance": [2.5, 21.0],
-  "exit": [4.0, -0.5]
+  "exit": [4.0, -0.5],
+  "dressing": {
+    "theme": "postOffice",
+    "sign": "PLEASE WAIT",
+    "posters": [
+      "PLEASE HAVE YOUR TICKET READY",
+      "THE LINE MOVES WHEN IT MOVES",
+      "A GAP IS AN INVITATION",
+      "SMALL TALK IS A COURTESY"
+    ]
+  }
 }

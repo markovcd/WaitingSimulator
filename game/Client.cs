@@ -49,6 +49,7 @@ public sealed partial class Client : Node3D
 
     private readonly Dictionary<Tone, AudioStreamWav> sounds = [];
     private bool smoke;
+    private CameraView view;
     private int frames;
     private Tuning? tuning;
     private Level? level;
@@ -78,6 +79,7 @@ public sealed partial class Client : Node3D
     {
         smoke = OS.GetCmdlineUserArgs().Contains("--smoke");
         var problems = new List<string>();
+        view = CameraViews.From(OS.GetCmdlineUserArgs(), problems);
         Levels.Playing ??= Levels.From(OS.GetCmdlineUserArgs(), problems);
         if (difficulty is null)
         {
@@ -317,19 +319,46 @@ public sealed partial class Client : Node3D
     {
         var front = level!.Lane.Points[0];
         var back = level.Lane.Points[^1];
-        Scenery.AddRoom(this, Floor.ToWorld((front + back) / 2f));
+        var (dressing, problems) = Levels.Dressing(DataFolder(), Levels.Playing ?? LevelName);
+        foreach (var problem in problems)
+        {
+            GD.PrintErr(problem);
+        }
+
+        var palette = Palette.Of(dressing.Theme);
+        Scenery.AddRoom(this, Floor.ToWorld((front + back) / 2f), palette.Floor);
         var marking = LaneMarking.Of(level.Lane);
         laneFill = Scenery.Lane(this, marking);
         Furniture.Posts(this, SetDressing.Posts(level.Lane));
+        Furniture.Belts(this, SetDressing.Belts(level.Lane));
+        var towardLine = -level.Lane.TowardFront(level.Clerk);
         if (SetDressing.LineCounter(level.Lane, level.Clerk) is { } counter)
         {
-            Furniture.Counter(this, counter);
-            Furniture.Window(this, counter);
+            Furniture.Counter(this, counter, palette);
+            if (dressing.Theme == Theme.PostOffice)
+            {
+                Furniture.Window(this, counter);
+            }
         }
 
-        var towardLine = -level.Lane.TowardFront(level.Clerk);
-        Furniture.Room(this, level.Clerk, towardLine, "PLEASE WAIT");
-        Furniture.Chairs(this, SetDressing.Chairs(level.Clerk, towardLine));
+        Furniture.Room(this, level.Clerk, towardLine, dressing.Sign, palette, dressing.Posters, view == CameraView.Above);
+        switch (dressing.Theme)
+        {
+            case Theme.Pharmacy:
+                Furniture.Shelves(this, level.Clerk, towardLine, dressing.Theme);
+                Furniture.Cross(this, level.Clerk, towardLine, palette);
+                Furniture.Aisles(this, SetDressing.Aisles(level.Lane, level.Clerk, towardLine, level.Entrance, level.Exit));
+                break;
+            case Theme.Airport:
+                Furniture.Security(this, level.Clerk, towardLine, palette);
+                break;
+        }
+
+        if (SetDressing.HasChairs(dressing.Theme))
+        {
+            Furniture.Chairs(this, SetDressing.Chairs(level.Clerk, towardLine));
+        }
+
         Furniture.Plants(this, SetDressing.Plants(level.Clerk, towardLine));
         heldMarker = Scenery.HeldMarker(this, marking);
         ticket = Scenery.Ticket(this);
@@ -414,9 +443,19 @@ public sealed partial class Client : Node3D
 
         // The player's eyes only stumble; a swaying camera would read as the game, not the person.
         var player = driver.Current.Agents[level!.Player.Value];
-        camera!.Position = Floor.ToWorld(driver.Position(player.Id), Figure.EyeHeight);
-        camera.Rotation = new Vector3(head!.ViewPitch - motion!.PoseOf(player, now).Lean, head.ViewYaw, 0f);
-        Scenery.RaisePhone(phone!, GetViewport().GetVisibleRect().Size, head.PhoneRaised);
+        if (view == CameraView.Above)
+        {
+            var towardLine = -level.Lane.TowardFront(level.Clerk);
+            camera!.Position = Floor.ToWorld(CameraViews.RoomMiddle(level.Clerk, towardLine), CameraViews.AboveHeight);
+            camera.Rotation = new Vector3(-MathF.PI / 2f, Floor.YawFacing(new(-towardLine.Y, towardLine.X)), 0f);
+        }
+        else
+        {
+            camera!.Position = Floor.ToWorld(driver.Position(player.Id), Figure.EyeHeight);
+            camera.Rotation = new Vector3(head!.ViewPitch - motion!.PoseOf(player, now).Lean, head.ViewYaw, 0f);
+        }
+
+        Scenery.RaisePhone(phone!, GetViewport().GetVisibleRect().Size, head!.PhoneRaised);
         if (phone!.Visible)
         {
             phoneScreen!.Text = PhoneScreen.Text(player, driver.Current.Tick);

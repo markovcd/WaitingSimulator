@@ -198,12 +198,19 @@ public sealed partial class CrowdClient : Node3D
 
     private void Build()
     {
-        Scenery.AddRoom(this, Floor.ToWorld((level!.Counter.From + level.Counter.To) / 2f));
-        Furniture.Counter(this, level.Counter);
+        var (dressing, problems) = Levels.Dressing(Client.DataFolder(), levelName);
+        foreach (var problem in problems)
+        {
+            GD.PrintErr(problem);
+        }
+
+        var palette = Palette.Of(dressing.Theme);
+        Scenery.AddRoom(this, Floor.ToWorld((level!.Counter.From + level.Counter.To) / 2f), palette.Floor);
+        Furniture.Counter(this, level.Counter, palette);
         Furniture.Display(this, level.Counter);
         Furniture.Lamps(this, level.Counter);
-        Furniture.Room(this, level.Clerk, level.Counter.TowardCrowd, "DELI");
-        Furniture.Shelves(this, level.Clerk, level.Counter.TowardCrowd);
+        Furniture.Room(this, level.Clerk, level.Counter.TowardCrowd, dressing.Sign, palette, dressing.Posters, above: false);
+        Furniture.Shelves(this, level.Clerk, level.Counter.TowardCrowd, dressing.Theme);
         Furniture.Plants(this, SetDressing.Plants(level.Clerk, level.Counter.TowardCrowd));
         yes = Scenery.SpeechBubble(this);
         yes.Text = "YES?";

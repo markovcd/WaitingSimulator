@@ -77,7 +77,8 @@ public sealed class SetDressingTests
     public void Chairs_and_plants_stand_clear_of_where_people_go(string name)
     {
         var room = Room(name);
-        var furniture = SetDressing.Chairs(room.Clerk, room.Toward).Select(chair => chair.At).Concat(SetDressing.Plants(room.Clerk, room.Toward)).ToList();
+        var chairs = SetDressing.HasChairs(Levels.Dressing(Data, name).Dressing.Theme) ? SetDressing.Chairs(room.Clerk, room.Toward) : [];
+        var furniture = chairs.Select(chair => chair.At).Concat(SetDressing.Plants(room.Clerk, room.Toward)).ToList();
 
         Assert.All(furniture, piece =>
         {
@@ -97,6 +98,48 @@ public sealed class SetDressingTests
 
         var line = GameData.Load(Data, name).Value!.Level;
         return (line.Clerk, -line.Lane.TowardFront(line.Clerk), line.Lane, [.. new[] { line.Entrance, line.Exit }.OfType<Vector2>(), .. line.Agents.Select(agent => agent.Position)]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Lanes))]
+    public void Every_belt_joins_two_posts_and_stays_out_of_the_lane(string name)
+    {
+        var lane = Lane(name);
+        var posts = SetDressing.Posts(lane);
+        var belts = SetDressing.Belts(lane);
+
+        Assert.NotEmpty(belts);
+        Assert.All(belts, belt =>
+        {
+            Assert.Contains(belt.From, posts);
+            Assert.Contains(belt.To, posts);
+            Assert.All(Enumerable.Range(0, 11), i => Assert.True(lane.Measure(Vector2.Lerp(belt.From, belt.To, i / 10f)).Off > lane.HalfWidth));
+        });
+    }
+
+    [Fact]
+    public void A_switchback_s_belts_never_cross_from_one_row_to_the_next()
+    {
+        var lane = new Lane([new(0, 0), new(0, 8), new(3, 8), new(3, 1.5f)], halfWidth: 0.5f);
+
+        Assert.All(SetDressing.Belts(lane), belt => Assert.True(Vector2.Distance(belt.From, belt.To) <= SetDressing.PostSpacing * 1.01f));
+    }
+
+    [Fact]
+    public void Shelf_units_keep_clear_of_the_lane_and_the_ways_in_and_out()
+    {
+        var lane = new Lane([new(0, 0), new(0, 3.6f), new(3.6f, 3.6f), new(3.6f, 10)], halfWidth: 0.5f);
+        var entrance = new Vector2(5.5f, 11.5f);
+
+        var aisles = SetDressing.Aisles(lane, new Vector2(0, -1), new Vector2(0, 1), entrance, new Vector2(-3.5f, -0.5f));
+
+        Assert.NotEmpty(aisles);
+        Assert.All(aisles, aisle =>
+        {
+            Assert.True(lane.Measure(aisle.At).Off > lane.HalfWidth + 1f);
+            Assert.True(Vector2.Distance(aisle.At, entrance) > 1f);
+            Assert.InRange(MathF.Abs(aisle.At.X), 0f, SetDressing.RoomHalfWidth);
+        });
     }
 
     private static Lane Lane(string name) => name == "straight"

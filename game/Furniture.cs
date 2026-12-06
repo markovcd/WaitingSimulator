@@ -3,8 +3,9 @@ using Godot;
 namespace WaitingSimulator.Game;
 
 /// <summary>
-/// The set dressing's meshes, where <see cref="SetDressing"/> places them: the room's walls, counters, posts along a
-/// lane, chairs, plants, a post office window and a deli's display, shelves and lamps.
+/// The set dressing's meshes, where <see cref="SetDressing"/> places them: the room's walls and posters, counters, posts
+/// along a lane and the belts between them, chairs, plants, a post office window, a deli's display, shelves and lamps, a
+/// pharmacy's cross and an airport's X-ray machine, arch and trays.
 /// </summary>
 internal static class Furniture
 {
@@ -24,8 +25,9 @@ internal static class Furniture
     private const float TrayPitch = 0.45f;
 
     private static readonly Color CounterColor = new(0.42f, 0.33f, 0.26f);
-    private static readonly Color WallColor = new(0.66f, 0.64f, 0.6f);
-    private static readonly Color SignColor = new(0.16f, 0.22f, 0.36f);
+    private static readonly Color PosterColor = new(0.96f, 0.95f, 0.9f);
+    private static readonly Color BeltColor = new(0.62f, 0.14f, 0.16f);
+    private static readonly Color[] BoxColors = [new(0.95f, 0.95f, 0.92f), new(0.4f, 0.6f, 0.8f), new(0.9f, 0.5f, 0.45f), new(0.6f, 0.78f, 0.5f), new(0.95f, 0.85f, 0.5f)];
     private static readonly Color PostColor = new(0.3f, 0.31f, 0.33f);
     private static readonly Color WindowColor = new(0.5f, 0.62f, 0.7f);
     private static readonly Color CeilingColor = new(0.86f, 0.85f, 0.82f);
@@ -47,14 +49,14 @@ internal static class Furniture
     };
 
     /// <summary>A counter: a block behind the edge from <paramref name="counter"/>, on the clerk's side.</summary>
-    public static void Counter(Node parent, WaitingSim.Counter counter)
+    public static void Counter(Node parent, WaitingSim.Counter counter, Palette palette)
     {
         var middle = ((counter.From + counter.To) / 2f) - (counter.TowardCrowd * (CounterDepth / 2f));
         parent.AddChild(new MeshInstance3D
         {
             Name = "Counter",
             Mesh = new BoxMesh { Size = new Vector3(counter.Length, CounterHeight, CounterDepth) },
-            MaterialOverride = Toon.Of(CounterColor, Edging.Square),
+            MaterialOverride = Toon.Of(Scenery.ToColor(palette.Counter), Edging.Square),
             Position = Floor.ToWorld(middle, CounterHeight / 2f),
             Rotation = new Vector3(0f, Floor.YawFacing(counter.TowardCrowd), 0f),
         });
@@ -103,9 +105,11 @@ internal static class Furniture
 
     /// <summary>
     /// The room round a clerk at <paramref name="clerk"/> facing <paramref name="towardCustomers"/>: a back wall behind
-    /// the clerk with <paramref name="sign"/> on it, and windowed side walls running forward from it.
+    /// the clerk with <paramref name="sign"/> on it, windowed side walls running forward from it with
+    /// <paramref name="posters"/> between the windows, painted in <paramref name="palette"/>. Seen from
+    /// <paramref name="above"/>, it has no ceiling.
     /// </summary>
-    public static void Room(Node parent, System.Numerics.Vector2 clerk, System.Numerics.Vector2 towardCustomers, string sign)
+    public static void Room(Node parent, System.Numerics.Vector2 clerk, System.Numerics.Vector2 towardCustomers, string sign, Palette palette, IReadOnlyList<string> posters, bool above)
     {
         // The room's +z runs from the back wall toward the customers and its +x to the clerk's left.
         var room = new Node3D
@@ -115,7 +119,7 @@ internal static class Furniture
             Rotation = new Vector3(0f, Floor.YawFacing(-towardCustomers), 0f),
         };
         parent.AddChild(room);
-        var wall = Toon.Of(WallColor, Edging.Square);
+        var wall = Toon.Of(Scenery.ToColor(palette.Wall), Edging.Square);
         var glass = Toon.Glowing(WindowColor, 0.5f);
         var width = (SetDressing.RoomHalfWidth * 2f) + WallDepth;
         room.AddChild(new MeshInstance3D
@@ -146,6 +150,35 @@ internal static class Furniture
             }
         }
 
+        for (var i = 0; i < posters.Count; i++)
+        {
+            // Posters alternate walls, between the windows, from the back of the room.
+            var side = i % 2 == 0 ? 1f : -1f;
+            var x = side * (SetDressing.RoomHalfWidth - (WallDepth / 2f) - 0.01f);
+            var z = 5f + (4f * (i / 2));
+            var poster = new Node3D { Position = new Vector3(x, 1.6f, z), Rotation = new Vector3(0f, side * -MathF.PI / 2f, 0f) };
+            room.AddChild(poster);
+            poster.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.3f, 0.9f, 0.01f) }, MaterialOverride = Toon.Of(PosterColor, Edging.Square) });
+            poster.AddChild(new Label3D
+            {
+                Text = posters[i],
+                FontSize = 40,
+                OutlineSize = 0,
+                Modulate = Dark(palette.Sign) ? Scenery.ToColor(palette.Sign) : new Color(0.1f, 0.1f, 0.1f),
+                Width = 520f,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                PixelSize = 0.002f,
+                DoubleSided = false,
+                Position = new Vector3(0f, 0f, 0.01f),
+            });
+        }
+
+        if (above)
+        {
+            Sign(room, sign, palette);
+            return;
+        }
+
         // The ceiling casts no shadow, or the sun through it would leave the room in the dark.
         room.AddChild(new MeshInstance3D
         {
@@ -171,11 +204,17 @@ internal static class Furniture
             }
         }
 
+        Sign(room, sign, palette);
+    }
+
+    /// <summary>The sign on the back wall of <paramref name="room"/>: white letters on a dark sign, or dark on a light one.</summary>
+    private static void Sign(Node3D room, string sign, Palette palette)
+    {
         // A label reads from its own +z, the room's way in.
         room.AddChild(new MeshInstance3D
         {
             Mesh = new BoxMesh { Size = new Vector3((0.2f * sign.Length) + 0.6f, 0.6f, 0.05f) },
-            MaterialOverride = Toon.Of(SignColor, Edging.Square),
+            MaterialOverride = Toon.Of(Scenery.ToColor(palette.Sign), Edging.Square),
             Position = new Vector3(0f, SignHeight, (WallDepth / 2f) + 0.025f),
         });
         room.AddChild(new Label3D
@@ -183,10 +222,124 @@ internal static class Furniture
             Text = sign,
             FontSize = 64,
             OutlineSize = 0,
-            Modulate = Colors.White,
+            Modulate = Dark(palette.Sign) ? Colors.White : new Color(0.1f, 0.1f, 0.1f),
             DoubleSided = false,
             Position = new Vector3(0f, SignHeight, (WallDepth / 2f) + 0.06f),
         });
+    }
+
+    /// <summary>Whether <paramref name="paint"/> is dark enough for white letters on it, and to be letters on white.</summary>
+    private static bool Dark(Paint paint) => (0.3f * paint.R) + (0.59f * paint.G) + (0.11f * paint.B) < 0.5f;
+
+    /// <summary>A freestanding shelf unit of boxes at each of <paramref name="aisles"/>, long side along its way.</summary>
+    public static void Aisles(Node parent, IReadOnlyList<(System.Numerics.Vector2 At, System.Numerics.Vector2 Along)> aisles)
+    {
+        var frame = Toon.Of(new Color(0.85f, 0.86f, 0.86f), Edging.Square);
+        var box = new BoxMesh { Size = new Vector3(0.18f, 0.2f, 0.14f) };
+        foreach (var (at, along) in aisles)
+        {
+            var unit = new Node3D { Name = "Aisle", Position = Floor.ToWorld(at), Rotation = new Vector3(0f, Floor.YawFacing(along), 0f) };
+            parent.AddChild(unit);
+
+            // The unit's -z runs along it.
+            unit.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.5f, 1.5f, SetDressing.AisleLength) }, MaterialOverride = frame, Position = new Vector3(0f, 0.75f, 0f) });
+            var slot = 0;
+            foreach (var height in new[] { 0.35f, 0.75f, 1.15f })
+            {
+                foreach (var side in new[] { -1f, 1f })
+                {
+                    for (var z = -(SetDressing.AisleLength / 2f) + 0.2f; z < SetDressing.AisleLength / 2f; z += 0.22f)
+                    {
+                        unit.AddChild(new MeshInstance3D
+                        {
+                            Mesh = box,
+                            MaterialOverride = Toon.Of(BoxColors[slot++ % BoxColors.Length], Edging.Square),
+                            Position = new Vector3(side * 0.3f, height, z),
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>A pharmacy's green cross, glowing on the back wall beside the sign, behind a clerk at <paramref name="clerk"/>.</summary>
+    public static void Cross(Node parent, System.Numerics.Vector2 clerk, System.Numerics.Vector2 towardCustomers, Palette palette)
+    {
+        var cross = BackOf(parent, clerk, towardCustomers, "Cross");
+        var glow = Toon.Glowing(Scenery.ToColor(palette.Accent), 0.8f);
+        foreach (var size in new[] { new Vector3(0.6f, 0.2f, 0.06f), new Vector3(0.2f, 0.6f, 0.06f) })
+        {
+            cross.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = glow, Position = new Vector3(-3.2f, SignHeight, (WallDepth / 2f) + 0.03f) });
+        }
+    }
+
+    /// <summary>
+    /// An airport's security kit round a clerk at <paramref name="clerk"/> facing <paramref name="towardCustomers"/>: an
+    /// X-ray machine with its belt to the clerk's right, a walk-through arch to the left and a stack of grey trays.
+    /// </summary>
+    public static void Security(Node parent, System.Numerics.Vector2 clerk, System.Numerics.Vector2 towardCustomers, Palette palette)
+    {
+        var kit = new Node3D
+        {
+            Name = "Security",
+            Position = Floor.ToWorld(clerk),
+            Rotation = new Vector3(0f, Floor.YawFacing(-towardCustomers), 0f),
+        };
+        parent.AddChild(kit);
+
+        // The kit's +z runs toward the customers and its +x to the clerk's left.
+        var body = Toon.Of(new Color(0.82f, 0.82f, 0.8f), Edging.Square);
+        var dark = Toon.Of(new Color(0.16f, 0.17f, 0.19f), Edging.Square);
+        var accent = Toon.Of(Scenery.ToColor(palette.Accent), Edging.Square);
+        kit.AddChild(new MeshInstance3D { Name = "XRay", Mesh = new BoxMesh { Size = new Vector3(0.9f, 1.3f, 1.4f) }, MaterialOverride = body, Position = new Vector3(-2.2f, 0.65f, 0.9f) });
+        kit.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.7f, 0.5f, 1.42f) }, MaterialOverride = dark, Position = new Vector3(-2.2f, 0.95f, 0.9f) });
+        kit.AddChild(new MeshInstance3D { Name = "Belt", Mesh = new BoxMesh { Size = new Vector3(0.6f, 0.08f, 4f) }, MaterialOverride = dark, Position = new Vector3(-2.2f, 0.72f, 0.9f) });
+        kit.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.94f, 0.12f, 1.44f) }, MaterialOverride = accent, Position = new Vector3(-2.2f, 1.36f, 0.9f) });
+        foreach (var x in new[] { 1.6f, 2.6f })
+        {
+            kit.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.18f, 2.1f, 0.5f) }, MaterialOverride = body, Position = new Vector3(x, 1.05f, 0.6f) });
+        }
+
+        kit.AddChild(new MeshInstance3D { Name = "Arch", Mesh = new BoxMesh { Size = new Vector3(1.18f, 0.22f, 0.5f) }, MaterialOverride = body, Position = new Vector3(2.1f, 2.2f, 0.6f) });
+        kit.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.1f, 0.1f, 0.02f) }, MaterialOverride = Toon.Glowing(new Color(0.3f, 0.9f, 0.3f), 1f), Position = new Vector3(2.1f, 2.2f, 0.86f) });
+        var tray = Toon.Of(new Color(0.5f, 0.52f, 0.55f), Edging.Square);
+        for (var i = 0; i < 6; i++)
+        {
+            kit.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.5f, 0.07f, 0.35f), }, MaterialOverride = tray, Position = new Vector3(-1.3f, 0.035f + (i * 0.075f), 2.2f) });
+        }
+    }
+
+    /// <summary>A node standing at the back wall behind <paramref name="clerk"/>, its +z toward the customers.</summary>
+    private static Node3D BackOf(Node parent, System.Numerics.Vector2 clerk, System.Numerics.Vector2 towardCustomers, string name)
+    {
+        var node = new Node3D
+        {
+            Name = name,
+            Position = Floor.ToWorld(SetDressing.BackWall(clerk, towardCustomers)),
+            Rotation = new Vector3(0f, Floor.YawFacing(-towardCustomers), 0f),
+        };
+        parent.AddChild(node);
+        return node;
+    }
+
+    /// <summary>A retractable belt between each pair of <paramref name="belts"/>, at the top of the posts.</summary>
+    public static void Belts(Node parent, IReadOnlyList<(System.Numerics.Vector2 From, System.Numerics.Vector2 To)> belts)
+    {
+        var material = Toon.Of(BeltColor);
+        var all = new Node3D { Name = "Belts" };
+        parent.AddChild(all);
+        foreach (var (from, to) in belts)
+        {
+            var length = System.Numerics.Vector2.Distance(from, to);
+            all.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(0.012f, 0.05f, length) },
+                MaterialOverride = material,
+                Position = Floor.ToWorld((from + to) / 2f, PostHeight - 0.06f),
+                Rotation = new Vector3(0f, Floor.YawFacing(to - from), 0f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
     }
 
     /// <summary>A plastic chair at each of <paramref name="chairs"/>, facing its way.</summary>
@@ -261,18 +414,17 @@ internal static class Furniture
         });
     }
 
-    /// <summary>Shelves of tins on the wall behind a clerk at <paramref name="clerk"/> facing <paramref name="towardCustomers"/>.</summary>
-    public static void Shelves(Node parent, System.Numerics.Vector2 clerk, System.Numerics.Vector2 towardCustomers)
+    /// <summary>
+    /// Shelves on the wall behind a clerk at <paramref name="clerk"/> facing <paramref name="towardCustomers"/>: of tins at
+    /// a deli, of boxes of pills at a pharmacy.
+    /// </summary>
+    public static void Shelves(Node parent, System.Numerics.Vector2 clerk, System.Numerics.Vector2 towardCustomers, Theme theme)
     {
-        var shelves = new Node3D
-        {
-            Name = "Shelves",
-            Position = Floor.ToWorld(SetDressing.BackWall(clerk, towardCustomers)),
-            Rotation = new Vector3(0f, Floor.YawFacing(-towardCustomers), 0f),
-        };
-        parent.AddChild(shelves);
+        var shelves = BackOf(parent, clerk, towardCustomers, "Shelves");
         var board = Toon.Of(CounterColor, Edging.Square);
-        var tin = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.05f, Height = 0.14f, RadialSegments = 6, Rings = 1 };
+        var boxes = theme == Theme.Pharmacy;
+        Mesh tin = boxes ? new BoxMesh { Size = new Vector3(0.16f, 0.12f, 0.1f) } : new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.05f, Height = 0.14f, RadialSegments = 6, Rings = 1 };
+        var colors = boxes ? BoxColors : FoodColors;
         const float Length = 3f;
         foreach (var (height, row) in new[] { (1.3f, 0), (1.75f, 1) })
         {
@@ -287,7 +439,7 @@ internal static class Furniture
                 shelves.AddChild(new MeshInstance3D
                 {
                     Mesh = tin,
-                    MaterialOverride = Toon.Of(FoodColors[(i + (row * 2)) % FoodColors.Length], Edging.Round),
+                    MaterialOverride = Toon.Of(colors[(i + (row * 2)) % colors.Length], boxes ? Edging.Square : Edging.Round),
                     Position = new Vector3((i - 5) * 0.26f, height + 0.09f, (WallDepth / 2f) + 0.14f),
                 });
             }
