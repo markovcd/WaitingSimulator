@@ -14,13 +14,30 @@ internal sealed class FigureNode(Node3D root, IReadOnlyDictionary<Limb, Node3D> 
 
     public Node3D Root { get; } = root;
 
-    /// <summary>Swings the legs <paramref name="angle"/> radians forward, the left leg first, and the arms against them.</summary>
-    public void Swing(float angle)
+    /// <summary>How far a forearm bends at rest, so an arm never hangs ramrod straight.</summary>
+    private const float RestingElbow = 0.12f;
+
+    /// <summary>
+    /// Swings the legs <paramref name="angle"/> radians forward, the left leg first, and the arms against them, with the
+    /// head and arms held as <paramref name="gesture"/> on top.
+    /// </summary>
+    public void Pose(float angle, Gesture gesture)
     {
         limbs[Limb.LeftLeg].Rotation = new Vector3(angle, 0f, 0f);
         limbs[Limb.RightLeg].Rotation = new Vector3(-angle, 0f, 0f);
-        limbs[Limb.LeftArm].Rotation = new Vector3(-angle, 0f, -Figure.ArmSplay);
-        limbs[Limb.RightArm].Rotation = new Vector3(angle, 0f, Figure.ArmSplay);
+        Hold(Limb.LeftArm, Limb.LeftForearm, -angle + gesture.Left.Raise, gesture.Left, side: -1f);
+        Hold(Limb.RightArm, Limb.RightForearm, angle + gesture.Right.Raise, gesture.Right, side: 1f);
+        limbs[Limb.Head].Rotation = new Vector3(gesture.HeadPitch, gesture.HeadYaw, 0f);
+    }
+
+    /// <summary>
+    /// Holds the arm on <paramref name="side"/> (-1 left, 1 right) lifted <paramref name="raise"/> forward and bent as <paramref name="bend"/>.
+    /// A fold turns each forearm toward the other side.
+    /// </summary>
+    private void Hold(Limb arm, Limb forearm, float raise, Bend bend, float side)
+    {
+        limbs[arm].Rotation = new Vector3(raise, 0f, side * (Figure.ArmSplay + bend.Out));
+        limbs[forearm].Rotation = new Vector3(RestingElbow + bend.Elbow, side * bend.Fold, 0f);
     }
 
     /// <summary>Sets the face to <paramref name="expression"/>, with the eyes shut while <paramref name="blinking"/>.</summary>

@@ -39,7 +39,7 @@ public sealed class FigureTests
         Assert.All(Figure.Parts.Where(part => face.Contains(part.Name)), part =>
         {
             Assert.True(Low(part).Z < Low(head).Z + 0.02f, $"{part.Name} is not on the front of the head.");
-            Assert.InRange(part.Center.Y, Low(head).Y, High(head).Y);
+            Assert.InRange((Figure.Pivot(part.Limb) + part.Center).Y, Low(head).Y, High(head).Y);
         });
     }
 
@@ -59,6 +59,23 @@ public sealed class FigureTests
                 Assert.True(Front(covering, height) is not { } front || front > Low(part).Z, $"{covering.Name} covers {part.Name}.");
             });
         });
+    }
+
+    [Fact]
+    public void The_face_hair_and_what_is_worn_on_the_head_turn_with_it()
+    {
+        string[] onHead = ["Head", "Hair", "LongHair", "Beard", "Cap", "Brim", "Nose", "Frames", Figure.LeftEye, Figure.RightEye, Figure.LeftBrow, Figure.RightBrow, Figure.LeftMouth, Figure.RightMouth];
+
+        Assert.All(Figure.Parts.Where(part => onHead.Contains(part.Name)), part => Assert.Equal(Limb.Head, part.Limb));
+    }
+
+    [Fact]
+    public void Each_hand_bends_with_its_forearm_from_an_elbow_below_the_shoulder()
+    {
+        Assert.Equal(Limb.LeftForearm, Figure.Parts.Single(part => part.Name == "LeftArmHand").Limb);
+        Assert.Equal(Limb.RightForearm, Figure.Parts.Single(part => part.Name == "RightArmHand").Limb);
+        Assert.Equal(Limb.LeftArm, Figure.Parent(Limb.LeftForearm));
+        Assert.True(Figure.Pivot(Limb.LeftForearm).Y < Figure.Pivot(Limb.LeftArm).Y);
     }
 
     [Fact]

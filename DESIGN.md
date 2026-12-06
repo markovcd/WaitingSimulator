@@ -186,6 +186,8 @@ The meter is hidden. Behavior is the readout.
 
 A face shows the stage the NPC's trait shows, so a passive-aggressive one keeps a straight face until it snaps.
 
+**Gestures (as built),** while standing; walking drops them: calm looks about now and then, restless checks their watch, annoyed crosses their arms (and taps a foot), confronting throws up their hands and shakes their head, fed up reaches out to tap the shoulder ahead.
+
 Use hysteresis: once an NPC reaches a stage it does not instantly drop back when patience recovers slightly, so cues do not flicker.
 
 ### Personality traits (data on the agent)

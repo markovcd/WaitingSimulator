@@ -275,7 +275,8 @@ public sealed partial class CrowdClient : Node3D
                 var facing = walkingOut ? agent.Velocity : towardCounter;
                 body.Root.Position = Floor.ToWorld(position, pose.Bob);
                 body.Root.Rotation = new Vector3(-pose.Lean, Floor.YawFacing(facing), pose.Sway);
-                body.Swing(Figure.Swing(agent.Velocity.Length(), tuning!.WalkSpeed, now + (agent.Id.Value * StrideOffsetTicks)));
+                var speed = agent.Velocity.Length();
+                body.Pose(Figure.Swing(speed, tuning!.WalkSpeed, now + (agent.Id.Value * StrideOffsetTicks)), Gestures.Of(agent.Stage, agent.Id.Value, now, speed));
                 body.Show(Face.For(agent.Stage), Face.Blinking(agent.Id.Value, now));
             }
         }

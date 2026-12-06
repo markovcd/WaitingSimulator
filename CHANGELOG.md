@@ -18,6 +18,7 @@
 - How to play shows at the start of a level.
 - Easy, normal and hard difficulties, from a HUD of numbers to none, cycled with F2 and remembered between launches.
 - People in line are crude humanoids instead of capsules, each a little different, with faces that get angrier as they lose patience.
+- People show their mood with their head and arms: checking a watch, crossing arms, throwing up their hands, tapping the shoulder ahead. Some wear glasses, beards or long hair, or carry a bag.
 - F3 shows a debug overlay.
 - F5 reloads the tuning and restarts the level on it.
 - A crowd at a deli counter, a second kind of level: no line, the clerk serves whoever catches their eye, and everyone remembers who was there first. The crowd is big, presses and sways, and a shove ripples through it.

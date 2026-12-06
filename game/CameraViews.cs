@@ -8,6 +8,12 @@ internal static class CameraViews
     /// <summary>How high over the room the camera stands looking down, in meters: high enough to take in the whole room.</summary>
     public const float AboveHeight = 12f;
 
+    /// <summary>How high the clerk's view looks from, in meters: over the heads at the front, so the line behind shows.</summary>
+    public const float ClerkHeight = 2.3f;
+
+    /// <summary>How far the clerk's view tips down, in radians.</summary>
+    public const float ClerkPitch = -0.22f;
+
     /// <summary>The view named after <c>--camera</c> in <paramref name="arguments"/>, or the eyes; a name the game lacks is a problem.</summary>
     public static CameraView From(IReadOnlyList<string> arguments, List<string> problems)
     {
@@ -24,7 +30,7 @@ internal static class CameraViews
             return named;
         }
 
-        problems.Add($"{Option}: takes eyes or above");
+        problems.Add($"{Option}: takes eyes, above or clerk");
         return CameraView.Eyes;
     }
 

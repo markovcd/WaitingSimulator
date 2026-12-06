@@ -8,6 +8,7 @@ public sealed class CameraViewsTests
     [Theory]
     [InlineData(new string[0], "Eyes")]
     [InlineData(new[] { "--camera", "above" }, "Above")]
+    [InlineData(new[] { "--camera", "clerk" }, "Clerk")]
     [InlineData(new[] { "--level", "pharmacy", "--camera", "Eyes" }, "Eyes")]
     public void The_camera_view_comes_from_the_command_line_and_is_the_eyes_without_one(string[] arguments, string view)
     {
@@ -25,7 +26,7 @@ public sealed class CameraViewsTests
         var problems = new List<string>();
 
         Assert.Equal(CameraView.Eyes, CameraViews.From(arguments, problems));
-        Assert.Equal(["--camera: takes eyes or above"], problems);
+        Assert.Equal(["--camera: takes eyes, above or clerk"], problems);
     }
 
     [Fact]

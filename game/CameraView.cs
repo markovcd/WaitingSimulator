@@ -8,4 +8,7 @@ internal enum CameraView
 
     /// <summary>Straight down on the whole room with its ceiling off, for checking a level's layout and taking screenshots.</summary>
     Above,
+
+    /// <summary>From the clerk's place down the line, for checking the faces and gestures of the people in it.</summary>
+    Clerk,
 }

@@ -445,7 +445,8 @@ public sealed partial class Client : Node3D
                 var pose = motion!.PoseOf(agent, now);
                 body.Root.Position = Floor.ToWorld(position, pose.Bob);
                 body.Root.Rotation = new Vector3(-pose.Lean, Floor.YawFacing(level!.Lane.TowardFront(position)), pose.Sway);
-                body.Swing(Figure.Swing(agent.Velocity.Length(), tuning!.WalkSpeed, now + (agent.Id.Value * StrideOffsetTicks)));
+                var speed = agent.Velocity.Length();
+                body.Pose(Figure.Swing(speed, tuning!.WalkSpeed, now + (agent.Id.Value * StrideOffsetTicks)), Gestures.Of(agent.Stage, agent.Id.Value, now, speed));
                 body.Show(Face.For(agent.Stage), Face.Blinking(agent.Id.Value, now));
             }
         }
@@ -475,6 +476,12 @@ public sealed partial class Client : Node3D
             var towardLine = -level.Lane.TowardFront(level.Clerk);
             camera!.Position = Floor.ToWorld(CameraViews.RoomMiddle(level.Clerk, towardLine), CameraViews.AboveHeight);
             camera.Rotation = new Vector3(-MathF.PI / 2f, Floor.YawFacing(new(-towardLine.Y, towardLine.X)), 0f);
+        }
+        else if (view == CameraView.Clerk)
+        {
+            clerk!.Root.Visible = false;
+            camera!.Position = Floor.ToWorld(level.Clerk, CameraViews.ClerkHeight);
+            camera.Rotation = new Vector3(CameraViews.ClerkPitch, Floor.YawFacing(-level.Lane.TowardFront(level.Clerk)), 0f);
         }
         else
         {

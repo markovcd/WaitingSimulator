@@ -180,10 +180,11 @@ internal static class Scenery
     {
         var root = new Node3D { Name = name, Scale = Vector3.One * look.HeightScale };
         var limbs = new Dictionary<Limb, Node3D> { [Limb.Body] = root };
-        foreach (var limb in Enum.GetValues<Limb>().Where(limb => limb != Limb.Body))
+        foreach (var limb in Enum.GetValues<Limb>().Where(limb => limb != Limb.Body).OrderBy(limb => Game.Figure.Parent(limb) != Limb.Body))
         {
-            var pivot = new Node3D { Name = limb.ToString(), Position = ToGodot(Game.Figure.Pivot(limb)) };
-            root.AddChild(pivot);
+            var parent = Game.Figure.Parent(limb);
+            var pivot = new Node3D { Name = limb.ToString(), Position = ToGodot(Game.Figure.Pivot(limb) - Game.Figure.Pivot(parent)) };
+            limbs[parent].AddChild(pivot);
             limbs[limb] = pivot;
         }
 
@@ -202,7 +203,7 @@ internal static class Scenery
         }
 
         var figure = new FigureNode(root, limbs, parts);
-        figure.Swing(0f);
+        figure.Pose(0f, Gesture.None);
         return figure;
     }
 

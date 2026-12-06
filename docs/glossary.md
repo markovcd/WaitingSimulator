@@ -56,6 +56,7 @@ Prefer the domain's words over the framework's. Code names are filled in as the 
 | **patience** | An NPC's 0–100 tolerance of the player. Hidden from the player except on easy. | `Patience` | mood, anger |
 | **stage** | A band of patience with its own visible behavior, from calm through restless, annoyed and confronting to fed up; changes with hysteresis. | `Stage` | level, phase |
 | **cue** | A visible or audible behavior that reveals a stage or an event. | `Cue` | tell, signal |
+| **gesture** | What a standing figure does with its head and arms to show its stage: looking about, checking a watch, crossing arms, throwing up hands, tapping a shoulder. | `Gesture`, `Gestures`, `Bend` | animation, emote |
 | **trait** | An NPC's personality as data: patient, anxious, aggressive, passive-aggressive, oblivious. | `Trait` | personality type, class |
 | **kick-out** | What happens when patience reaches 0: pushed past, staff called, or the crowd turns. | `KickedOut` | game over |
 | **distraction** | Anything that competes with watching the line or listening for the call. | | |

@@ -14,4 +14,16 @@ internal enum Wear
 
     /// <summary>A pack on the back.</summary>
     Backpack = 4,
+
+    /// <summary>Glasses: a dark frame along the brows, its arms to the ears.</summary>
+    Glasses = 8,
+
+    /// <summary>A beard round the jaw, below the mouth.</summary>
+    Beard = 16,
+
+    /// <summary>Hair hanging down the back of the neck to the shoulders.</summary>
+    LongHair = 32,
+
+    /// <summary>A bag carried in the right hand.</summary>
+    Bag = 64,
 }
