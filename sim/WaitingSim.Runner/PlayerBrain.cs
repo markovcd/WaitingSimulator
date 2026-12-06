@@ -4,7 +4,7 @@ namespace WaitingSim.Runner;
 
 /// <summary>
 /// Turns what a scripted player sees into its command each tick: close up on the person ahead, or at the front, step
-/// up to the counter. Every bot but the distracted one fetches a dropped ticket and steps back into the lane, and
+/// up to the counter. Every bot but the distracted one fetches a dropped ticket and steps back into the lane at its held place, and
 /// glances back to listen to small talk without missing a step. The distracted and the scrolling bots look at the phone.
 /// </summary>
 internal sealed class PlayerBrain(PlayerBot bot, Lane lane, Rng rng)
@@ -55,7 +55,7 @@ internal sealed class PlayerBrain(PlayerBot bot, Lane lane, Rng rng)
 
         if (!self.InLane && self.ReachedCounterAt is null)
         {
-            var back = lane.PointAt(lane.Measure(self.Position).Along) - self.Position;
+            var back = lane.PointAt(self.HeldAlong ?? lane.Measure(self.Position).Along) - self.Position;
             return back == Vector2.Zero ? Command.Idle : new(Vector2.Normalize(back));
         }
 

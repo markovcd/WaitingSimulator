@@ -21,6 +21,7 @@ internal static class PlayCommand
         var bot = PlayerBot.Attentive;
         var seconds = 600;
         var json = false;
+        var withEvents = false;
         for (var i = 0; i < args.Count; i++)
         {
             var value = i + 1 < args.Count ? args[i + 1] : null;
@@ -44,6 +45,9 @@ internal static class PlayCommand
                 case "--json":
                     json = true;
                     break;
+                case "--events":
+                    withEvents = true;
+                    break;
                 default:
                     error.WriteLine(string.Create(CultureInfo.InvariantCulture, $"play: {args[i]} is not an option, or its value is missing or out of range (--level takes a level file's name, --bot one of {string.Join(", ", Enum.GetNames<PlayerBot>()).ToLowerInvariant()}, --seconds 1 to {MaxSeconds})."));
                     return ExitCode.Usage;
@@ -61,6 +65,7 @@ internal static class PlayCommand
 
         ulong seed;
         AgentSnapshot player;
+        var events = new List<SimEvent>();
         if (Level.IsCrowd(text))
         {
             if (DataFile.Report(path, CrowdLevel.Parse(text, traits), error) is not { } crowd)
@@ -75,7 +80,7 @@ internal static class PlayCommand
             }
 
             seed = crowd.Seed;
-            player = Play(crowd.Start(tuning), crowd.Player, new CrowdBrain(crowd.Counter, crowdTuning, bodies, crowd.Player).Next, seconds);
+            player = Play(crowd.Start(tuning), crowd.Player, new CrowdBrain(crowd.Counter, crowdTuning, bodies, crowd.Player).Next, seconds, events);
         }
         else
         {
@@ -86,11 +91,12 @@ internal static class PlayCommand
 
             seed = level.Seed;
             var brain = new PlayerBrain(bot, level.Lane, new Rng(level.Seed, stream: 2));
-            player = Play(level.Start(tuning), level.Player, snapshot => brain.Next(snapshot.Agents[level.Player.Value]), seconds);
+            player = Play(level.Start(tuning), level.Player, snapshot => brain.Next(snapshot.Agents[level.Player.Value]), seconds, events);
         }
 
         var botName = bot.ToString().ToLowerInvariant();
         var score = tuning.Score is { } scoring ? Score.Of(player, scoring) : null;
+        var involved = withEvents ? events.Where(happened => Involves(happened, player.Id)).ToList() : null;
         var worst = player.Tally.Worst is { } mistake ? JsonNamingPolicy.CamelCase.ConvertName(mistake.ToString()) : null;
         var kicked = player.ReachedCounterAt is null && player.KickedOutAt is not null;
         var turnedAway = player.TurnedAwayAt is not null;
@@ -112,11 +118,17 @@ internal static class PlayCommand
                     worst,
                     score = score?.Points,
                     stamp = score?.Stamp,
+                    events = involved?.Select(happened => new { tick = happened.Tick, @event = happened.GetType().Name, agent = happened.Agent.Value }),
                 },
                 JsonOptions));
         }
         else
         {
+            foreach (var happened in involved ?? [])
+            {
+                output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{happened.Tick,7} {(double)happened.Tick / TickRate.PerSecond,8:0.00} s  {happened}"));
+            }
+
             output.WriteLine(endedSeconds is { } s
                 ? string.Create(CultureInfo.InvariantCulture, $"{levelName}: the {botName} bot {(kicked ? "was kicked out" : turnedAway ? "was turned away without its ticket" : "reached the counter")} after {s:0.00} s; worst mistake: {worst ?? "none"}{(score is null ? "" : $"; score {score.Points}, {score.Stamp}")}.")
                 : string.Create(CultureInfo.InvariantCulture, $"{levelName}: the {botName} bot did not reach the counter in {seconds} s; worst mistake: {worst ?? "none"}."));
@@ -126,7 +138,7 @@ internal static class PlayCommand
     }
 
     /// <summary>The player as it stands once it reaches the counter, is turned away there or is kicked out, or after <paramref name="seconds"/> if neither happens.</summary>
-    private static AgentSnapshot Play(ISim sim, AgentId self, Func<Snapshot, Command> brain, int seconds)
+    private static AgentSnapshot Play(ISim sim, AgentId self, Func<Snapshot, Command> brain, int seconds, List<SimEvent> events)
     {
         var commands = new Dictionary<AgentId, Command>();
         var snapshot = sim.Snapshot();
@@ -134,13 +146,24 @@ internal static class PlayCommand
         for (var tick = 0; tick < seconds * TickRate.PerSecond && player is { ReachedCounterAt: null, KickedOutAt: null, TurnedAwayAt: null }; tick++)
         {
             commands[self] = brain(snapshot);
-            sim.Step(commands);
+            events.AddRange(sim.Step(commands));
             snapshot = sim.Snapshot();
             player = snapshot.Agents[self.Value];
         }
 
         return player;
     }
+
+    /// <summary>Whether <paramref name="happened"/> is the player's: it happened to them, or names them as another part of it.</summary>
+    private static bool Involves(SimEvent happened, AgentId player) =>
+        happened.Agent == player || happened switch
+        {
+            CutterEntered entered => entered.Behind == player,
+            SmallTalkEnded ended => ended.Listener == player,
+            SmallTalkStarted started => started.Listener == player,
+            WavedPast waved => waved.By == player,
+            _ => false,
+        };
 
     /// <summary>The bot <paramref name="name"/> names, ignoring case, or null.</summary>
     private static PlayerBot? Bot(string? name) =>

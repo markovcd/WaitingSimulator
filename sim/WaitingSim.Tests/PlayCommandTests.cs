@@ -39,6 +39,27 @@ public sealed class PlayCommandTests : IDisposable
     }
 
     [Fact]
+    public void Events_lists_what_happened_to_the_player_in_order_before_the_summary()
+    {
+        var (_, output, _) = Run("play", "--data", ShippedData, "--bot", "distracted", "--events");
+
+        var lines = output.Trim().Split('\n');
+        Assert.Contains(lines, line => line.Contains("TicketDropped", StringComparison.Ordinal));
+        Assert.StartsWith("post-office: the distracted bot", lines[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Events_in_json_are_a_list_of_tick_event_and_agent()
+    {
+        var (_, output, _) = Run("play", "--data", ShippedData, "--bot", "distracted", "--events", "--json");
+
+        using var report = JsonDocument.Parse(output);
+        var first = report.RootElement.GetProperty("events")[0];
+        Assert.True(first.GetProperty("tick").GetInt64() > 0);
+        Assert.False(string.IsNullOrEmpty(first.GetProperty("event").GetString()));
+    }
+
+    [Fact]
     public void A_bot_that_gives_up_first_says_it_never_reached_the_counter()
     {
         var (code, output, _) = Run("play", "--data", ShippedData, "--seconds", "1");

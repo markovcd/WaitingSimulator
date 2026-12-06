@@ -21,9 +21,10 @@ internal static class Cli
                   worst mistake made.
                     --data <folder>  Where tuning.json, traits.json and levels/ are (default: data).
                     --level <name>   The level file in levels/, without .json (default: post-office).
-                    --bot <bot>      attentive, slow or distracted (default: attentive). A crowd
-                                     level has one bot, which leans forward and calls out.
+                    --bot <bot>      attentive, slow, distracted or scroller (default: attentive).
+                                     A crowd level has one bot, which leans forward and calls out.
                     --seconds <n>    Give up after this long, 1 to 3600 (default: 600).
+                    --events         Also report every event the player was part of, in order.
                     --json           Report as JSON.
           replay <file>
                   Play a replay and check it reaches the state hashes it recorded.
