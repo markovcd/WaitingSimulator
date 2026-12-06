@@ -55,6 +55,17 @@ public sealed class SmallTalkTests
     }
 
     [Fact]
+    public void The_listener_s_tally_counts_each_talk_listened_to_and_each_ignored()
+    {
+        var (sim, player, _) = Line(Chatty);
+        Run(sim, DueTicks + TalkTicks, _ => Facing(player, glancingBack: false));
+
+        Run(sim, DueTicks + TalkTicks, _ => Facing(player, glancingBack: true));
+
+        Assert.Equal((1, 1), (Agent(sim, player).Tally.TalksListened, Agent(sim, player).Tally.TalksIgnored));
+    }
+
+    [Fact]
     public void Glancing_back_for_less_than_the_listening_share_is_ignoring()
     {
         var (sim, player, _) = Line(Chatty);

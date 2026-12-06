@@ -10,7 +10,7 @@ public sealed class ResultScreenTests
     {
         var tally = new Tally(Bumps: 2, GapsLeftOpen: 1, PlacesLost: 0, CuttersLetIn: 0, MissedCutIns: 0, CutIns: 0);
 
-        var text = ResultScreen.Text(Player(tally, reachedAt: 83 * TickRate.PerSecond));
+        var text = ResultScreen.Text(Player(tally, reachedAt: 83 * TickRate.PerSecond), score: null);
 
         Assert.StartsWith($"CLERK: \"{ClerkLines.For(Mistake.GapLeftOpen)}\"", text, StringComparison.Ordinal);
         Assert.Contains("TIME IN LINE            01:23", text, StringComparison.Ordinal);
@@ -22,7 +22,7 @@ public sealed class ResultScreenTests
     [Fact]
     public void A_kicked_out_player_sees_the_push_past_instead_of_the_clerk()
     {
-        var text = ResultScreen.Text(Player(default, reachedAt: null) with { KickedOutAt = 30 * TickRate.PerSecond });
+        var text = ResultScreen.Text(Player(default, reachedAt: null) with { KickedOutAt = 30 * TickRate.PerSecond }, score: null);
 
         Assert.StartsWith("\"EXCUSE ME.\" THE PERSON BEHIND PUSHES PAST YOU.\n\nKICKED OUT\n", text, StringComparison.Ordinal);
         Assert.Contains("TIME IN LINE            00:30", text, StringComparison.Ordinal);
@@ -32,16 +32,32 @@ public sealed class ResultScreenTests
     [Fact]
     public void A_player_turned_away_without_a_ticket_sees_the_clerk_send_them_off()
     {
-        var text = ResultScreen.Text(Player(new Tally(0, 0, 0, 0, 0, 0, NoTickets: 1), reachedAt: null) with { TurnedAwayAt = 40 * TickRate.PerSecond });
+        var text = ResultScreen.Text(Player(new Tally(0, 0, 0, 0, 0, 0, NoTickets: 1), reachedAt: null) with { TurnedAwayAt = 40 * TickRate.PerSecond }, score: null);
 
         Assert.StartsWith($"CLERK: \"{ClerkLines.For(Mistake.NoTicket)}\"\n\nNO TICKET\n", text, StringComparison.Ordinal);
         Assert.Contains("TIME IN LINE            00:40", text, StringComparison.Ordinal);
     }
 
     [Fact]
+    public void An_arcade_result_lists_what_the_score_added_up_from_its_total_and_its_stamp()
+    {
+        var score = new Score(950, [new(ScoreItem.Served, 1, 1000), new(ScoreItem.Bumps, 2, -50)], "ADEQUATE");
+
+        var text = ResultScreen.Text(Player(default, reachedAt: 60), score);
+
+        Assert.Contains("SERVED                  +1000\n", text, StringComparison.Ordinal);
+        Assert.Contains("BUMPS x2                  -50\n", text, StringComparison.Ordinal);
+        Assert.Contains("SCORE                     950\nSTAMP                   ADEQUATE\n", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_score_item_has_a_label() =>
+        Assert.All(Enum.GetValues<ScoreItem>(), item => Assert.False(string.IsNullOrWhiteSpace(ResultScreen.Label(item))));
+
+    [Fact]
     public void There_is_no_result_before_the_counter()
     {
-        Assert.Throws<ArgumentException>(() => ResultScreen.Text(Player(default, reachedAt: null)));
+        Assert.Throws<ArgumentException>(() => ResultScreen.Text(Player(default, reachedAt: null), score: null));
     }
 
     private static AgentSnapshot Player(Tally tally, long? reachedAt) =>

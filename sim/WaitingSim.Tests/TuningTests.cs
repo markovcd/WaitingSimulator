@@ -111,6 +111,38 @@ public sealed class TuningTests
         Assert.Null(Tuning.Parse(Valid).Value!.LetPast);
     }
 
+    private const string Score = """
+        "score": {
+            "served": 1000,
+            "points": { "bumps": -25, "talksListened": 50 },
+            "stamps": [ { "from": 900, "word": "CORRECT" }, { "from": 0, "word": "NOTED" } ],
+            "void": "VOID"
+          },
+          "patience": {
+        """;
+
+    private static readonly string WithScore = Valid.Replace("\"patience\": {", Score, StringComparison.Ordinal);
+
+    [Fact]
+    public void The_score_reads_into_its_values_and_a_tuning_file_may_leave_it_out()
+    {
+        var score = Tuning.Parse(WithScore).Value!.Score!;
+
+        Assert.Equal((1000, -25, 50, "VOID"), (score.Served, score.Points[ScoreItem.Bumps], score.Points[ScoreItem.TalksListened], score.Void));
+        Assert.Equal([new Stamp(900, "CORRECT"), new Stamp(0, "NOTED")], score.Stamps);
+        Assert.Null(Tuning.Parse(Valid).Value!.Score);
+    }
+
+    [Theory]
+    [InlineData("\"bumps\"", "\"bumpz\"", "score.points.bumpz: not a mistake or courtesy the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast)")]
+    [InlineData("\"bumps\"", "\"served\"", "score.points.served: not a mistake or courtesy the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast)")]
+    [InlineData("\"bumps\"", "\"Bumps\"", "score.points.Bumps: not a mistake or courtesy the score counts (bumps, gapsLeftOpen, placesLost, cuttersLetIn, missedCutIns, cutIns, servedAhead, falseClaims, talksListened, talksIgnored, peopleLetPast)")]
+    [InlineData("\"from\": 0", "\"from\": 900", "score.stamps[1].from: stamps go from the highest score down")]
+    [InlineData("\"word\": \"NOTED\"", "\"word\": \"\"", "score.stamps[1].word: missing, or not a non-empty string")]
+    [InlineData("\"void\": \"VOID\"", "\"void\": 3", "score.void: missing, or not a non-empty string")]
+    public void A_bad_score_field_is_reported_by_name(string field, string replacement, string problem) =>
+        Assert.Equal([problem], Tuning.Parse(WithScore.Replace(field, replacement, StringComparison.Ordinal)).Problems);
+
     [Fact]
     public void Staring_reads_into_its_values_and_a_tuning_file_may_leave_it_out()
     {

@@ -90,6 +90,7 @@ internal static class PlayCommand
         }
 
         var botName = bot.ToString().ToLowerInvariant();
+        var score = tuning.Score is { } scoring ? Score.Of(player, scoring) : null;
         var worst = player.Tally.Worst is { } mistake ? JsonNamingPolicy.CamelCase.ConvertName(mistake.ToString()) : null;
         var kicked = player.ReachedCounterAt is null && player.KickedOutAt is not null;
         var turnedAway = player.TurnedAwayAt is not null;
@@ -107,15 +108,17 @@ internal static class PlayCommand
                     kickedOut = kicked,
                     turnedAway,
                     seconds = endedSeconds,
-                    tally = new { tally.Bumps, tally.GapsLeftOpen, tally.PlacesLost, tally.CuttersLetIn, tally.MissedCutIns, tally.CutIns, tally.NoTickets, tally.ServedAhead, tally.FalseClaims },
+                    tally = new { tally.Bumps, tally.GapsLeftOpen, tally.PlacesLost, tally.CuttersLetIn, tally.MissedCutIns, tally.CutIns, tally.NoTickets, tally.ServedAhead, tally.FalseClaims, tally.TalksListened, tally.TalksIgnored, tally.PeopleLetPast },
                     worst,
+                    score = score?.Points,
+                    stamp = score?.Stamp,
                 },
                 JsonOptions));
         }
         else
         {
             output.WriteLine(endedSeconds is { } s
-                ? string.Create(CultureInfo.InvariantCulture, $"{levelName}: the {botName} bot {(kicked ? "was kicked out" : turnedAway ? "was turned away without its ticket" : "reached the counter")} after {s:0.00} s; worst mistake: {worst ?? "none"}.")
+                ? string.Create(CultureInfo.InvariantCulture, $"{levelName}: the {botName} bot {(kicked ? "was kicked out" : turnedAway ? "was turned away without its ticket" : "reached the counter")} after {s:0.00} s; worst mistake: {worst ?? "none"}{(score is null ? "" : $"; score {score.Points}, {score.Stamp}")}.")
                 : string.Create(CultureInfo.InvariantCulture, $"{levelName}: the {botName} bot did not reach the counter in {seconds} s; worst mistake: {worst ?? "none"}."));
         }
 

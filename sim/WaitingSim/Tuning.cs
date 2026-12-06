@@ -17,6 +17,7 @@ namespace WaitingSim;
 /// <param name="Staring">How glancing back too long drains the person behind; without it, glancing back costs nothing.</param>
 /// <param name="LetPast">What waving the person behind past does; without it, or without a step out, waving does nothing.</param>
 /// <param name="Crowd">How a crowd at a counter behaves; a crowd level needs it, and a line ignores it.</param>
+/// <param name="Score">What a run is worth in arcade; without it, runs are not scored.</param>
 public sealed record Tuning(
     int GraceWindowTicks,
     ZoneLimits Zones,
@@ -31,7 +32,8 @@ public sealed record Tuning(
     DistractionTuning? Distractions = null,
     StaringTuning? Staring = null,
     LetPastTuning? LetPast = null,
-    CrowdTuning? Crowd = null)
+    CrowdTuning? Crowd = null,
+    ScoreTuning? Score = null)
 {
     /// <summary>The newest tuning format this sim reads.</summary>
     public const int FormatVersion = 1;
@@ -78,7 +80,50 @@ public sealed record Tuning(
             ReadDistractions(root, problems),
             ReadStaring(root, problems),
             ReadLetPast(root, problems),
-            ReadCrowd(root, problems));
+            ReadCrowd(root, problems),
+            ReadScore(root, problems));
+    }
+
+    /// <summary>Reads the <c>score</c> object, which a tuning file may leave out.</summary>
+    private static ScoreTuning? ReadScore(JsonElement root, List<string> problems)
+    {
+        if (!root.TryGetProperty("score", out _))
+        {
+            return null;
+        }
+
+        var score = JsonFile.Section(root, "score", problems);
+        var served = JsonFile.Integer(score, "score.served", problems);
+        var points = new Dictionary<ScoreItem, int>();
+        if (JsonFile.Section(score, "score.points", problems) is { } section)
+        {
+            foreach (var item in section.EnumerateObject())
+            {
+                var path = $"score.points.{item.Name}";
+                if (!Enum.TryParse<ScoreItem>(item.Name, ignoreCase: true, out var named) || named == ScoreItem.Served || JsonNamingPolicy.CamelCase.ConvertName(named.ToString()) != item.Name)
+                {
+                    problems.Add($"{path}: not a mistake or courtesy the score counts ({string.Join(", ", Enum.GetValues<ScoreItem>().Where(known => known != ScoreItem.Served).Select(known => JsonNamingPolicy.CamelCase.ConvertName(known.ToString())))})");
+                    continue;
+                }
+
+                points[named] = JsonFile.Integer(section, path, problems);
+            }
+        }
+
+        var stamps = new List<Stamp>();
+        var items = JsonFile.Items(score, "score.stamps", problems);
+        for (var i = 0; i < items.Count; i++)
+        {
+            var stamp = new Stamp(JsonFile.Integer(items[i], JsonFile.Invariant($"score.stamps[{i}].from"), problems), JsonFile.Text(items[i], JsonFile.Invariant($"score.stamps[{i}].word"), problems));
+            if (stamps.Count > 0 && stamp.From >= stamps[^1].From && problems.Count == 0)
+            {
+                problems.Add(JsonFile.Invariant($"score.stamps[{i}].from: stamps go from the highest score down"));
+            }
+
+            stamps.Add(stamp);
+        }
+
+        return new(served, points, stamps, JsonFile.Text(score, "score.void", problems));
     }
 
     /// <summary>Reads the <c>crowd</c> object, which a tuning file may leave out.</summary>

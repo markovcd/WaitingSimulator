@@ -47,6 +47,17 @@ public sealed class LetPastTests
     }
 
     [Fact]
+    public void The_tally_of_whoever_waves_counts_each_person_let_past()
+    {
+        var (sim, _, player, _, _) = Line(Polite);
+        StepOut(sim, player);
+
+        Run(sim, 1, _ => Wave(player));
+
+        Assert.Equal(1, Agent(sim, player).Tally.PeopleLetPast);
+    }
+
+    [Fact]
     public void The_person_waved_past_gets_patience_back()
     {
         var (sim, _, player, behind, _) = Line(Polite with { Staring = new StaringTuning(1, StaredPerSecond) });

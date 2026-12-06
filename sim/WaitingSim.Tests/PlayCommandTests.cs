@@ -29,6 +29,16 @@ public sealed class PlayCommandTests : IDisposable
     }
 
     [Fact]
+    public void A_line_run_reports_its_score_and_stamp()
+    {
+        var (_, output, _) = Run("play", "--data", ShippedData, "--json");
+
+        using var report = JsonDocument.Parse(output);
+        Assert.True(report.RootElement.GetProperty("score").GetInt32() > 0);
+        Assert.False(string.IsNullOrEmpty(report.RootElement.GetProperty("stamp").GetString()));
+    }
+
+    [Fact]
     public void A_bot_that_gives_up_first_says_it_never_reached_the_counter()
     {
         var (code, output, _) = Run("play", "--data", ShippedData, "--seconds", "1");

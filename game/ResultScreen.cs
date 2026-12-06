@@ -6,13 +6,14 @@ namespace WaitingSimulator.Game;
 
 /// <summary>
 /// The screen shown once the level ends, at the counter, turned away there without a ticket or kicked out of the line:
-/// the clerk's line or the push past, the time in line and every mistake counted; in a crowd, served or moved out.
+/// the clerk's line or the push past, the time in line, every mistake counted and, in arcade, the score and its stamp;
+/// in a crowd, served or moved out.
 /// </summary>
 internal static class ResultScreen
 {
     private const string AgainLine = "\nPRESS R OR START TO LINE UP AGAIN";
 
-    public static string Text(AgentSnapshot player)
+    public static string Text(AgentSnapshot player, Score? score)
     {
         ArgumentNullException.ThrowIfNull(player);
         var kicked = player.KickedOutAt is { } kickedAt && !(player.ReachedCounterAt < kickedAt);
@@ -34,8 +35,45 @@ internal static class ResultScreen
         Row(text, "CUTTERS LET IN", tally.CuttersLetIn);
         Row(text, "TIMES FAILED TO CUT IN", tally.MissedCutIns);
         Row(text, "TIMES CUT IN", tally.CutIns);
+        if (score is not null)
+        {
+            Scored(text, score);
+        }
+
         text.Append(AgainLine);
         return text.ToString();
+    }
+
+    /// <summary>The label of a score line.</summary>
+    public static string Label(ScoreItem item) => item switch
+    {
+        ScoreItem.Served => "SERVED",
+        ScoreItem.Bumps => "BUMPS",
+        ScoreItem.GapsLeftOpen => "GAPS LEFT OPEN",
+        ScoreItem.PlacesLost => "PLACES LOST",
+        ScoreItem.CuttersLetIn => "CUTTERS LET IN",
+        ScoreItem.MissedCutIns => "FAILED CUT INS",
+        ScoreItem.CutIns => "CUT INS",
+        ScoreItem.ServedAhead => "SERVED AHEAD",
+        ScoreItem.FalseClaims => "FALSE CLAIMS",
+        ScoreItem.TalksListened => "SMALL TALK LISTENED TO",
+        ScoreItem.TalksIgnored => "SMALL TALK IGNORED",
+        ScoreItem.PeopleLetPast => "PEOPLE LET PAST",
+        _ => throw new ArgumentOutOfRangeException(nameof(item), item, "Every score item has a label."),
+    };
+
+    /// <summary>The score's lines, its total and its stamp, under the tally.</summary>
+    private static void Scored(StringBuilder text, Score score)
+    {
+        text.Append('\n');
+        foreach (var line in score.Lines)
+        {
+            var label = line.Count > 1 ? string.Create(CultureInfo.InvariantCulture, $"{Label(line.Item)} x{line.Count}") : Label(line.Item);
+            text.Append(CultureInfo.InvariantCulture, $"{label,-24}{line.Points,5:+0;-0;0}\n");
+        }
+
+        text.Append(CultureInfo.InvariantCulture, $"{"SCORE",-24}{score.Points,5}\n");
+        text.Append(CultureInfo.InvariantCulture, $"{"STAMP",-24}{score.Stamp}\n");
     }
 
     /// <summary>The same for a crowd: served, or moved out by staff someone called on the player, and the crowd's mistakes.</summary>

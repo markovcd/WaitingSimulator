@@ -146,7 +146,7 @@ public sealed partial class Client : Node3D
         AddNewcomers();
         if (!ended && Ended())
         {
-            result!.Text = ResultScreen.Text(driver.Current.Agents[level.Player.Value]);
+            result!.Text = ResultScreen.Text(driver.Current.Agents[level.Player.Value], tuning.Score is { } scoring ? Score.Of(driver.Current.Agents[level.Player.Value], scoring) : null);
             result.Visible = true;
         }
 

@@ -42,6 +42,7 @@ Working title: **Waiting Simulator 2026** (earlier: Line Simulator 2026).
 - Score chasing (time survived, patience hits taken, distractions handled).
 - Unlockable levels and modifiers (faster line, grumpier neighbor, louder room).
 - Leaderboards split by difficulty.
+- **Score (as built):** being served is worth 1000. Each mistake costs its price and each courtesy earns its reward: a bump -25, a gap left open -50, a place lost -100, a cutter let in or a failed cut in -150, a cut in -200, small talk listened to +50 and ignored -50, someone let past +100. The score never drops below 0, and a stamp names its band: EXEMPLARY from 1100, CORRECT from 1000, ADEQUATE from 850, NOTED from 650, IRREGULAR below. A kick-out or being turned away scores 0 and is VOID. Prices and stamps are `score` in `data/tuning.json`; the result screen lists what the score added up from.
 
 Levels are built once and reused. A level is a scenario; the mode is the rules wrapper around it (failure rule, carry-over, scoring).
 

@@ -82,5 +82,29 @@
     "gapDrainPerSecond": 4.0,
     "tightRecoveryPerSecond": 0.5,
     "bumpHit": 5
+  },
+  "score": {
+    "served": 1000,
+    "points": {
+      "bumps": -25,
+      "gapsLeftOpen": -50,
+      "placesLost": -100,
+      "cuttersLetIn": -150,
+      "missedCutIns": -150,
+      "cutIns": -200,
+      "servedAhead": -150,
+      "falseClaims": -200,
+      "talksListened": 50,
+      "talksIgnored": -50,
+      "peopleLetPast": 100
+    },
+    "stamps": [
+      { "from": 1100, "word": "EXEMPLARY" },
+      { "from": 1000, "word": "CORRECT" },
+      { "from": 850, "word": "ADEQUATE" },
+      { "from": 650, "word": "NOTED" },
+      { "from": 0, "word": "IRREGULAR" }
+    ],
+    "void": "VOID"
   }
 }

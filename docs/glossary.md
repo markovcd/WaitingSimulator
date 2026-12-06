@@ -55,12 +55,15 @@ Prefer the domain's words over the framework's. Code names are filled in as the 
 | **trait** | An NPC's personality as data: patient, anxious, aggressive, passive-aggressive, oblivious. | `Trait` | personality type, class |
 | **kick-out** | What happens when patience reaches 0: pushed past, staff called, or the crowd turns. | `KickedOut` | game over |
 | **distraction** | Anything that competes with watching the line or listening for the call. | | |
-| **tally** | The count of each mistake an agent made on its way to the counter; the clerk names the worst. | `Tally`, `Mistake` | score, record |
+| **tally** | The count of each mistake an agent made on its way to the counter, and each courtesy it paid; the clerk names the worst mistake. | `Tally`, `Mistake` | score (the score is priced from the tally), record |
 | **dropped ticket** | The player's ticket lying on the floor beside the lane after it slipped; reaching the counter without it is being turned away. | `TicketDropped`, `TicketAt` | lost item |
 | **small talk** | The person behind talking to the player for a few seconds; glancing back through most of it is listening, and ignoring it costs them patience. | `SmallTalkStarted`, `SmallTalkEnded`, `SmallTalkEndsAt` | chat, conversation |
 | **let past** | Waving the person behind ahead into your place from out of the lane: you lose a place, they win back patience. | `Command.LetPast`, `WavedPast` | let through, give way |
 | **staring** | Glancing back at the person behind for longer than a glance, which drains their patience; not while they make small talk. | `StaredAt`, `Staring` | glaring, looking |
 | **turned away** | Sent off unserved at the counter for having no ticket; it ends the level like a kick-out. | `TurnedAway`, `Mistake.NoTicket` | rejected, refused (refused is the line's word for a missed cut in) |
+| **score** | What an arcade run is worth: points for being served, less a price per mistake, plus a reward per courtesy. | `Score`, `ScoreTuning` | points total, rating |
+| **courtesy** | Something kind the player did that the score rewards: listening to small talk, letting someone past. | `Tally.TalksListened`, `Tally.PeopleLetPast` | good deed, bonus |
+| **stamp** | The deadpan word a score earns ("CORRECT", "NOTED"); a run that was not served is VOID. | `Stamp` | grade, rank |
 | **result screen** | What shows once the player reaches the counter: the clerk's line, the time in line and the tally. | `ResultScreen` | game over screen |
 | **clerk** | The person at the counter who ends a level with one line. | | NPC at the desk |
 | **twist** | A seeded alternative outcome at the counter ("Wrong queue."). | | |

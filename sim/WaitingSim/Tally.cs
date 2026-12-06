@@ -1,7 +1,22 @@
 namespace WaitingSim;
 
-/// <summary>How many times an agent made each mistake.</summary>
-public readonly record struct Tally(int Bumps, int GapsLeftOpen, int PlacesLost, int CuttersLetIn, int MissedCutIns, int CutIns, int NoTickets = 0, int ServedAhead = 0, int FalseClaims = 0)
+/// <summary>
+/// How many times an agent made each mistake, and the courtesies it paid: small talk listened to or ignored, and people
+/// let past.
+/// </summary>
+public readonly record struct Tally(
+    int Bumps,
+    int GapsLeftOpen,
+    int PlacesLost,
+    int CuttersLetIn,
+    int MissedCutIns,
+    int CutIns,
+    int NoTickets = 0,
+    int ServedAhead = 0,
+    int FalseClaims = 0,
+    int TalksListened = 0,
+    int TalksIgnored = 0,
+    int PeopleLetPast = 0)
 {
     /// <summary>The most serious mistake made at least once, or null for none.</summary>
     public Mistake? Worst => this switch
@@ -18,7 +33,7 @@ public readonly record struct Tally(int Bumps, int GapsLeftOpen, int PlacesLost,
         _ => null,
     };
 
-    /// <summary>This tally of agent <paramref name="self"/>'s with <paramref name="happened"/> counted, if it was a mistake of theirs.</summary>
+    /// <summary>This tally of agent <paramref name="self"/>'s with <paramref name="happened"/> counted, if it was a mistake or a courtesy of theirs.</summary>
     internal Tally Counting(SimEvent happened, AgentId self) => happened switch
     {
         CutterEntered entered when entered.Behind == self => this with { CuttersLetIn = CuttersLetIn + 1 },
@@ -31,6 +46,9 @@ public readonly record struct Tally(int Bumps, int GapsLeftOpen, int PlacesLost,
         TurnedAway => this with { NoTickets = NoTickets + 1 },
         WaitingSim.ServedAhead => this with { ServedAhead = ServedAhead + 1 },
         CalledOut { Honest: false } => this with { FalseClaims = FalseClaims + 1 },
+        SmallTalkEnded { Listened: true } ended when ended.Listener == self => this with { TalksListened = TalksListened + 1 },
+        SmallTalkEnded ended when ended.Listener == self => this with { TalksIgnored = TalksIgnored + 1 },
+        WavedPast waved when waved.By == self => this with { PeopleLetPast = PeopleLetPast + 1 },
         _ => this,
     };
 }

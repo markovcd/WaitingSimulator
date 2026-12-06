@@ -263,9 +263,10 @@ public sealed class Sim : ISim
         {
             var agent = line[happened.Agent];
             agent.Tally = agent.Tally.Counting(happened, agent.Id);
-            if (happened is CutterEntered entered)
+            // Some events are also a mistake or a courtesy of another agent's.
+            if ((happened switch { CutterEntered entered => entered.Behind, SmallTalkEnded ended => ended.Listener, WavedPast letPast => letPast.By, _ => (AgentId?)null }) is { } other)
             {
-                line[entered.Behind].Tally = line[entered.Behind].Tally.Counting(happened, entered.Behind);
+                line[other].Tally = line[other].Tally.Counting(happened, other);
             }
         }
 
