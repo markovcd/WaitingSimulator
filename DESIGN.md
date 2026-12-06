@@ -32,7 +32,7 @@ Working title: **Waiting Simulator 2026** (earlier: Line Simulator 2026).
 
 ### Campaign: "A Day of Errands"
 - Fixed sequence of stops across one bad day (post office, doctor's waiting room, urząd or DMV, airport).
-- State carries over: phone battery, fatigue, reputation, paperwork.
+- State carries over: the clock first (as built); phone battery, fatigue, reputation and paperwork later.
 - Soft failure: getting kicked out puts you at the back of the line and costs time, which pushes the rest of the day later, so a bad morning snowballs.
 - Home of the story and the deadpan humor.
 - **As built:** the day is `data/days/errands.json`: the post office, the pharmacy, then airport security, from 09:00, closing at 17:00. Each minute of play moves the day's clock on by half a minute, and getting to the next errand takes 40 more. Being kicked out or turned away sends you to the back of the same line with the time gone. The post office has a twist: the first time you are served there, the clerk sends you to the back again (§9). Once the clock passes closing, everything is closed and the day ends with what it earned; with every errand done, the day's points are kept as its best. A stop starts with the time, the errand and closing time on screen, and Esc on a result gives up the day. Fatigue, reputation and paperwork do not carry over yet.
@@ -42,8 +42,8 @@ Working title: **Waiting Simulator 2026** (earlier: Line Simulator 2026).
 - **The menu (as built):** the game opens on a title menu: the campaign, each level for arcade with its best on the current difficulty, the difficulty, and quit. Esc on a result screen goes back to it. `-- --level` and `-- --smoke` skip it, and `-- --day` starts the campaign.
 - Hard failure: kicked out ends the run.
 - Score chasing (time survived, patience hits taken, distractions handled).
-- Unlockable levels and modifiers (faster line, grumpier neighbor, louder room).
-- Leaderboards split by difficulty.
+- Every level is open from the start: nothing is locked behind a score. Modifiers (faster line, grumpier neighbor, louder room) are for later.
+- Bests are split by difficulty; online leaderboards are for later.
 - **Score (as built):** being served is worth 1000, plus 20 for each message read on the phone and 1 for each second looking at it in line (§12). Each mistake costs its price and each courtesy earns its reward: a bump -25, a gap left open -50, a place lost -100, a cutter let in or a failed cut in -150, a cut in -200, small talk listened to +50 and ignored -50, someone let past +100. The score never drops below 0, and a stamp names its band: EXEMPLARY from 1100, CORRECT from 1000, ADEQUATE from 850, NOTED from 650, IRREGULAR below. A kick-out or being turned away scores 0 and is VOID. Prices and stamps are `score` in `data/tuning.json`; the result screen lists what the score added up from.
 - **Bests (as built):** the game keeps the player's best score at each level on each difficulty (`user://bests.json`), and the result screen shows it, or NEW BEST.
 
@@ -197,7 +197,7 @@ Use hysteresis: once an NPC reaches a stage it does not instantly drop back when
 - Passive-aggressive: hides cues then snaps (hard to read)
 - Oblivious: earbuds in, barely reacts, may drift into your space
 
-Whether traits are fixed per level or random per run is **undecided and cheap to change**, because the trait is just data.
+Traits are fixed per level: the level file names each agent's trait, so every run of a level meets the same people and scores stay comparable.
 
 ### Line mood
 Optional soft shared layer: nearby annoyed NPCs add a small drain. Keep it simple at first.
@@ -300,18 +300,16 @@ Differentiator: the gap-and-patience loop, the person behind you as a character,
 
 ## 16. Open Questions
 
-- Distractions beyond those in §12, and their interaction with boredom and fatigue.
-- Room mode moment-to-moment play: how calls are delivered and how listening is made skill-based.
-- Personality: fixed per level or random per run (cheap to defer).
-- Kick-out details: which outcome (push past, staff, crowd) in which situation.
+Line mode is decided as built: the phone, the ticket and small talk are its distractions, with no boredom or fatigue meter; traits are fixed per level (§8); a kick-out is always the person behind pushing past, ending an arcade run as VOID and sending a campaign day to the back of the same line (§4, §8); staff and turning the crowd on you stay out of line levels.
+
 - Final title.
+- Room mode moment-to-moment play: how calls are delivered and how listening is made skill-based.
 - Crowd levels (§5): how many people a crowd holds, how often the clerk's glance passes, how long a block holds before the crowd lets someone through, and how the player is meant to read the invisible line without a HUD.
 - After Ego (§5), parked: how many people stand on each side, what being drunk changes for you, and what starting over keeps (time, tally).
 
 ## 17. Deferred (Later List)
 
 - Save-a-spot item, cutter risk while away
-- Personality assignment rules
 - Line mood (shared annoyance)
 - Carry-over effects beyond the clock (fatigue, reputation, paperwork), and twists in arcade
 - Multiplayer
