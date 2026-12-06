@@ -26,6 +26,12 @@ internal static class Cli
                     --seconds <n>    Give up after this long, 1 to 3600 (default: 600).
                     --events         Also report every event the player was part of, in order.
                     --json           Report as JSON.
+          day     Play a campaign day with a scripted player bot, stop by stop, and report
+                  each stop, the clock after it and how the day ended.
+                    --data <folder>  Where tuning.json, traits.json, levels/ and days/ are (default: data).
+                    --day <name>     The day file in days/, without .json (default: errands).
+                    --bot <bot>      attentive, slow, distracted or scroller (default: attentive).
+                    --json           Report as JSON.
           replay <file>
                   Play a replay and check it reaches the state hashes it recorded.
                     --record         Write the hashes it plays to into the file instead.
@@ -52,6 +58,11 @@ internal static class Cli
         if (args is ["play", ..])
         {
             return PlayCommand.Run([.. args.Skip(1)], output, error);
+        }
+
+        if (args is ["day", ..])
+        {
+            return DayCommand.Run([.. args.Skip(1)], output, error);
         }
 
         if (args is ["sweep", ..])

@@ -56,42 +56,10 @@ internal static class PlayCommand
 
         var tuning = DataFile.Load(dataFolder, "tuning.json", Tuning.Parse, error);
         var traits = DataFile.Load(dataFolder, "traits.json", Traits.Parse, error);
-        var path = Path.Combine(dataFolder, "levels", levelName + ".json");
-        var text = traits is null ? null : DataFile.Text(path, error);
-        if (tuning is null || traits is null || text is null)
+        var events = new List<SimEvent>();
+        if (tuning is null || traits is null || Played(dataFolder, levelName, bot, seconds, tuning, traits, events, error) is not var (player, seed))
         {
             return ExitCode.DataProblem;
-        }
-
-        ulong seed;
-        AgentSnapshot player;
-        var events = new List<SimEvent>();
-        if (Level.IsCrowd(text))
-        {
-            if (DataFile.Report(path, CrowdLevel.Parse(text, traits), error) is not { } crowd)
-            {
-                return ExitCode.DataProblem;
-            }
-
-            if (tuning is not { Crowd: { } crowdTuning, Bodies: { } bodies })
-            {
-                error.WriteLine($"{Path.Combine(dataFolder, "tuning.json")}: a crowd level needs the crowd and bodies sections");
-                return ExitCode.DataProblem;
-            }
-
-            seed = crowd.Seed;
-            player = Play(crowd.Start(tuning), crowd.Player, new CrowdBrain(crowd.Counter, crowdTuning, bodies, crowd.Player).Next, seconds, events);
-        }
-        else
-        {
-            if (DataFile.Report(path, Level.Parse(text, traits), error) is not { } level)
-            {
-                return ExitCode.DataProblem;
-            }
-
-            seed = level.Seed;
-            var brain = new PlayerBrain(bot, level.Lane, new Rng(level.Seed, stream: 2));
-            player = Play(level.Start(tuning), level.Player, snapshot => brain.Next(snapshot.Agents[level.Player.Value]), seconds, events);
         }
 
         var botName = bot.ToString().ToLowerInvariant();
@@ -137,6 +105,44 @@ internal static class PlayCommand
         return ExitCode.Success;
     }
 
+    /// <summary>
+    /// Plays <paramref name="levelName"/> with <paramref name="bot"/> for at most <paramref name="seconds"/>, collecting
+    /// what happened in <paramref name="events"/>; the player as it ends and the level's seed, or null after writing what
+    /// is wrong with the level file. A crowd level is played by the crowd bot.
+    /// </summary>
+    internal static (AgentSnapshot Player, ulong Seed)? Played(string dataFolder, string levelName, PlayerBot bot, int seconds, Tuning tuning, IReadOnlyList<Trait> traits, List<SimEvent> events, TextWriter error)
+    {
+        var path = Path.Combine(dataFolder, "levels", levelName + ".json");
+        if (DataFile.Text(path, error) is not { } text)
+        {
+            return null;
+        }
+
+        if (Level.IsCrowd(text))
+        {
+            if (DataFile.Report(path, CrowdLevel.Parse(text, traits), error) is not { } crowd)
+            {
+                return null;
+            }
+
+            if (tuning is not { Crowd: { } crowdTuning, Bodies: { } bodies })
+            {
+                error.WriteLine($"{Path.Combine(dataFolder, "tuning.json")}: a crowd level needs the crowd and bodies sections");
+                return null;
+            }
+
+            return (Play(crowd.Start(tuning), crowd.Player, new CrowdBrain(crowd.Counter, crowdTuning, bodies, crowd.Player).Next, seconds, events), crowd.Seed);
+        }
+
+        if (DataFile.Report(path, Level.Parse(text, traits), error) is not { } level)
+        {
+            return null;
+        }
+
+        var brain = new PlayerBrain(bot, level.Lane, new Rng(level.Seed, stream: 2));
+        return (Play(level.Start(tuning), level.Player, snapshot => brain.Next(snapshot.Agents[level.Player.Value]), seconds, events), level.Seed);
+    }
+
     /// <summary>The player as it stands once it reaches the counter, is turned away there or is kicked out, or after <paramref name="seconds"/> if neither happens.</summary>
     private static AgentSnapshot Play(ISim sim, AgentId self, Func<Snapshot, Command> brain, int seconds, List<SimEvent> events)
     {
@@ -166,10 +172,10 @@ internal static class PlayCommand
         };
 
     /// <summary>The bot <paramref name="name"/> names, ignoring case, or null.</summary>
-    private static PlayerBot? Bot(string? name) =>
+    internal static PlayerBot? Bot(string? name) =>
         Enum.GetValues<PlayerBot>().Select(bot => (PlayerBot?)bot).FirstOrDefault(bot => string.Equals(bot.ToString(), name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>A level file's name: lowercase letters, digits and dashes, so it can only name a file in the levels folder.</summary>
-    private static bool IsLevelName(string name) =>
+    internal static bool IsLevelName(string name) =>
         name.Length > 0 && name.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-');
 }

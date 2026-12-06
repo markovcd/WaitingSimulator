@@ -25,6 +25,7 @@
 - F5 reloads the tuning and restarts the level on it.
 - A crowd at a deli counter, a second kind of level: no line, the clerk serves whoever catches their eye, and everyone remembers who was there first. The crowd is big, presses and sways, and a shove ripples through it.
 - F6 moves to the next level.
+- The runner plays a whole campaign day with a bot (`day`), reporting each stop and the clock.
 - A title menu: the campaign, each level for arcade with its best, the difficulty, and quit.
 - A campaign, A Day of Errands: the post office, the pharmacy and airport security against a clock that closes at five, where a bad morning makes for a late afternoon and the post office sends you to the back once.
 - An Android build for playtesting on a phone, with on-screen touch controls.

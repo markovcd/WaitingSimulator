@@ -262,9 +262,8 @@ public sealed partial class Client : Node3D
         }
 
         var ended = you.ReachedCounterAt ?? you.KickedOutAt ?? you.TurnedAwayAt ?? driver!.Current.Tick;
-        var served = score is { Lines.Count: > 0 };
         var errand = Campaign.Running.Current;
-        var day = Campaign.Finish(served ? StopOutcome.Served : StopOutcome.Failed, ended, score?.Points ?? 0);
+        var day = Campaign.Finish(Day.Outcome(you), ended, score?.Points ?? 0);
         var twisted = day.Next == DayNext.Twisted;
         var best = day.Next == DayNext.Done ? BestsKept.Keep(Campaign.DayName, Difficulty, day.Points, "DAY DONE") : null;
         return ResultScreen.Text(you, twisted ? null : score, null, twisted ? errand.Twist : null)

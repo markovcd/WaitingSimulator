@@ -21,6 +21,13 @@ public sealed record Day(DayPlan Plan, int Errand, int Clock, int Points, IReadO
         return new(plan, 0, plan.StartsAt, 0, new HashSet<int>(), null);
     }
 
+    /// <summary>How a stop ended for <paramref name="player"/>: served at the counter, or kicked out or turned away.</summary>
+    public static StopOutcome Outcome(AgentSnapshot player)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return player is { ReachedCounterAt: not null, KickedOutAt: null, TurnedAwayAt: null } ? StopOutcome.Served : StopOutcome.Failed;
+    }
+
     /// <summary>Whether the day is over: every errand done, or closed.</summary>
     public bool Over => Next is DayNext.Done or DayNext.Closed;
 
