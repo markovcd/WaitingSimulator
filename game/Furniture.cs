@@ -15,6 +15,11 @@ internal static class Furniture
     /// <summary>How deep a counter is, back from its edge toward the clerk, in meters.</summary>
     private const float CounterDepth = 0.6f;
 
+    private const float PlinthHeight = 0.1f;
+    private const float PlinthInset = 0.04f;
+    private const float TopThickness = 0.05f;
+    private const float TopOverhang = 0.03f;
+
     private const float WallHeight = 3f;
     private const float WallDepth = 0.2f;
 
@@ -41,6 +46,10 @@ internal static class Furniture
     private static readonly Color ChairColor = new(0.26f, 0.31f, 0.4f);
     private static readonly Color PotColor = new(0.66f, 0.4f, 0.28f);
     private static readonly Color LeafColor = new(0.3f, 0.5f, 0.27f);
+    /// <summary>The balls of leaves that make a plant's clump: where each sits over the pot and how big it is, in meters.</summary>
+    private static readonly (float X, float Y, float Z, float Radius)[] Clumps =
+        [(0f, 0.72f, 0f, 0.28f), (0.16f, 0.95f, 0.06f, 0.2f), (-0.14f, 1.02f, -0.08f, 0.19f), (0.02f, 1.22f, 0.02f, 0.17f), (-0.12f, 0.8f, 0.14f, 0.16f)];
+
     private static readonly Color ScreenColor = new(0.12f, 0.13f, 0.15f);
     private static readonly Color ShadeColor = new(0.22f, 0.36f, 0.3f);
     private static readonly Color BulbColor = new(1f, 0.92f, 0.7f);
@@ -58,13 +67,28 @@ internal static class Furniture
     public static void Counter(Node parent, WaitingSim.Counter counter, Palette palette)
     {
         var middle = ((counter.From + counter.To) / 2f) - (counter.TowardCrowd * (CounterDepth / 2f));
-        parent.AddChild(new MeshInstance3D
+        var block = new Node3D { Name = "Counter", Position = Floor.ToWorld(middle), Rotation = new Vector3(0f, Floor.YawFacing(counter.TowardCrowd), 0f) };
+        parent.AddChild(block);
+        var color = Scenery.ToColor(palette.Counter);
+
+        // A recessed plinth, the body, and a paler top that overhangs it; the top's upper face is the counter's height.
+        block.AddChild(new MeshInstance3D
         {
-            Name = "Counter",
-            Mesh = new BoxMesh { Size = new Vector3(counter.Length, CounterHeight, CounterDepth) },
-            MaterialOverride = Toon.Of(Scenery.ToColor(palette.Counter), Edging.Square),
-            Position = Floor.ToWorld(middle, CounterHeight / 2f),
-            Rotation = new Vector3(0f, Floor.YawFacing(counter.TowardCrowd), 0f),
+            Mesh = new BoxMesh { Size = new Vector3(counter.Length - (PlinthInset * 2f), PlinthHeight, CounterDepth - (PlinthInset * 2f)) },
+            MaterialOverride = Toon.Of(color.Darkened(0.45f), Edging.Square),
+            Position = new Vector3(0f, PlinthHeight / 2f, 0f),
+        });
+        block.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(counter.Length, CounterHeight - PlinthHeight - TopThickness, CounterDepth) },
+            MaterialOverride = Toon.Of(color, Edging.Square),
+            Position = new Vector3(0f, (CounterHeight + PlinthHeight - TopThickness) / 2f, 0f),
+        });
+        block.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(counter.Length + (TopOverhang * 2f), TopThickness, CounterDepth + (TopOverhang * 2f)) },
+            MaterialOverride = Toon.Of(color.Lightened(0.45f), Edging.Square),
+            Position = new Vector3(0f, CounterHeight - (TopThickness / 2f), 0f),
         });
     }
 
@@ -373,25 +397,33 @@ internal static class Furniture
         }
     }
 
-    /// <summary>A potted plant at each of <paramref name="plants"/>: a clay pot with a clump of leaves.</summary>
+    /// <summary>A potted plant at each of <paramref name="plants"/>: a rimmed clay pot with a clump of leaves.</summary>
     public static void Plants(Node parent, IReadOnlyList<System.Numerics.Vector2> plants)
     {
-        var leaves = Toon.Of(LeafColor, Edging.Round);
+        var leaves = Toon.Of(LeafColor, Edging.Round, rounded: true);
+        var pot = Toon.Of(PotColor, Edging.Round, rounded: true);
         foreach (var at in plants)
         {
             var plant = new Node3D { Name = "Plant", Position = Floor.ToWorld(at) };
             parent.AddChild(plant);
             plant.AddChild(new MeshInstance3D
             {
-                Mesh = new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.15f, Height = 0.4f, RadialSegments = 8, Rings = 1 },
-                MaterialOverride = Toon.Of(PotColor, Edging.Round),
-                Position = new Vector3(0f, 0.2f, 0f),
+                Mesh = new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.14f, Height = 0.36f, RadialSegments = 12, Rings = 1 },
+                MaterialOverride = pot,
+                Position = new Vector3(0f, 0.18f, 0f),
             });
-            foreach (var (x, y, z, radius) in new[] { (0f, 0.75f, 0f, 0.3f), (0.12f, 1.05f, 0.05f, 0.22f), (-0.1f, 1.2f, -0.06f, 0.18f) })
+            plant.AddChild(new MeshInstance3D
+            {
+                Name = "Rim",
+                Mesh = new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.22f, Height = 0.06f, RadialSegments = 12, Rings = 1 },
+                MaterialOverride = pot,
+                Position = new Vector3(0f, 0.39f, 0f),
+            });
+            foreach (var (x, y, z, radius) in Clumps)
             {
                 plant.AddChild(new MeshInstance3D
                 {
-                    Mesh = new SphereMesh { Radius = radius, Height = radius * 2.2f, RadialSegments = 6, Rings = 3 },
+                    Mesh = new SphereMesh { Radius = radius, Height = radius * 2.1f, RadialSegments = 10, Rings = 5 },
                     MaterialOverride = leaves,
                     Position = new Vector3(x, y, z),
                 });
@@ -482,20 +514,22 @@ internal static class Furniture
         }
     }
 
-    /// <summary>A post at each of <paramref name="posts"/>: a pole on a round foot, as along a bank's line.</summary>
+    /// <summary>A post at each of <paramref name="posts"/>: a pole on a round foot with the belt's housing at its top, as along a bank's line.</summary>
     public static void Posts(Node parent, IReadOnlyList<System.Numerics.Vector2> posts)
     {
-        var pole = new CylinderMesh { TopRadius = 0.025f, BottomRadius = 0.025f, Height = PostHeight, RadialSegments = 8, Rings = 1 };
-        var foot = new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.15f, Height = 0.04f, RadialSegments = 8, Rings = 1 };
-        var top = new SphereMesh { Radius = 0.04f, Height = 0.08f, RadialSegments = 8, Rings = 4 };
-        var material = Toon.Of(PostColor, Edging.Round);
+        var pole = new CylinderMesh { TopRadius = 0.025f, BottomRadius = 0.025f, Height = PostHeight, RadialSegments = 10, Rings = 1 };
+        var foot = new CylinderMesh { TopRadius = 0.1f, BottomRadius = 0.16f, Height = 0.05f, RadialSegments = 12, Rings = 1 };
+        var housing = new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.04f, Height = 0.12f, RadialSegments = 10, Rings = 1 };
+        var top = new SphereMesh { Radius = 0.04f, Height = 0.08f, RadialSegments = 10, Rings = 4 };
+        var material = Toon.Of(PostColor, Edging.Round, rounded: true);
         var all = new Node3D { Name = "Posts" };
         parent.AddChild(all);
         foreach (var point in posts)
         {
             var post = new Node3D { Position = Floor.ToWorld(point) };
             all.AddChild(post);
-            post.AddChild(new MeshInstance3D { Mesh = foot, MaterialOverride = material, Position = new Vector3(0f, 0.02f, 0f) });
+            post.AddChild(new MeshInstance3D { Mesh = foot, MaterialOverride = material, Position = new Vector3(0f, 0.025f, 0f) });
+            post.AddChild(new MeshInstance3D { Mesh = housing, MaterialOverride = material, Position = new Vector3(0f, PostHeight - 0.06f, 0f) });
             post.AddChild(new MeshInstance3D { Mesh = pole, MaterialOverride = material, Position = new Vector3(0f, PostHeight / 2f, 0f) });
             post.AddChild(new MeshInstance3D { Mesh = top, MaterialOverride = material, Position = new Vector3(0f, PostHeight, 0f) });
         }
