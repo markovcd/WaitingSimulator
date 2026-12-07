@@ -21,6 +21,8 @@
 - Rooms have tiled drop ceilings, a darker band along the bottom of the walls, and floor tiles that vary a little.
 - Every sound is synthesized: people sigh, tut, say "excuse me?" and "thanks" in their own voices, mumble small talk, bump with a thud, and walk with footsteps you can hear when you are not looking; the room hums.
 - People show their mood with their head and arms: checking a watch, crossing arms, throwing up their hands, tapping the shoulder ahead. Some wear glasses, beards, long hair or a bun, a cap, a backpack or a belt bag.
+- On easy, a mark over each person's head shows how fed up they are.
+- On-screen text sits on a pale panel, larger.
 - F3 shows a debug overlay.
 - F5 reloads the tuning and restarts the level on it.
 - A crowd at a deli counter, a second kind of level: no line, the clerk serves whoever catches their eye, and everyone remembers who was there first. The crowd is big, presses and sways, and a shove ripples through it.

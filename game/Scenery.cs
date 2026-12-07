@@ -151,8 +151,8 @@ internal static class Scenery
         return ticket;
     }
 
-    /// <summary>How high above the floor a speech bubble floats, in meters: over the head of someone talking.</summary>
-    public const float SpeechHeight = 2.0f;
+    /// <summary>How high above the floor a speech bubble floats, in meters: over the head of someone talking, and over their stage mark.</summary>
+    public const float SpeechHeight = 2.2f;
 
     /// <summary>A "..." over the head of the person making small talk, hidden until they start; it always faces the eyes.</summary>
     public static Label3D SpeechBubble(Node parent)
@@ -170,6 +170,35 @@ internal static class Scenery
         };
         parent.AddChild(bubble);
         return bubble;
+    }
+
+    /// <summary>The stage mark over <paramref name="figure"/>'s head, hidden until it has one; it always faces the eyes.</summary>
+    public static Label3D StageMark(Node3D figure)
+    {
+        var mark = new Label3D
+        {
+            Name = "StageMark",
+            FontSize = 64,
+            PixelSize = 0.004f,
+            OutlineModulate = new Color(0.1f, 0.09f, 0.09f),
+            OutlineSize = 20,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Position = new Vector3(0f, Game.StageMark.Height, 0f),
+            Visible = false,
+        };
+        figure.AddChild(mark);
+        return mark;
+    }
+
+    /// <summary>Shows <paramref name="shown"/> on <paramref name="mark"/>, or hides it.</summary>
+    public static void Show(Label3D mark, StageMark? shown)
+    {
+        mark.Visible = shown is not null;
+        if (shown is { } stage)
+        {
+            mark.Text = stage.Text;
+            mark.Modulate = ToColor(stage.Paint);
+        }
     }
 
     /// <summary><paramref name="paint"/> as a Godot color.</summary>
@@ -353,34 +382,67 @@ internal static class Scenery
         return label;
     }
 
-    /// <summary>How to play, shown at the start of a level: a label along the bottom of the view.</summary>
+    /// <summary>How to play, shown at the start of a level: a panel of text along the bottom of the view.</summary>
     public static Label HowToPlay(Node parent)
     {
-        var layer = new CanvasLayer { Name = "HowToPlay" };
-        var label = new Label
+        var label = Boxed(parent, "HowToPlay", Control.LayoutPreset.BottomWide, -24f);
+        label.Text = Game.HowToPlay.Text;
+        return label;
+    }
+
+    private static Label TopLabel(Node parent, string name, float top) => Boxed(parent, name, Control.LayoutPreset.TopWide, top);
+
+    /// <summary>How big the player's on-screen text is, in pixels.</summary>
+    private const int TextSize = 20;
+
+    /// <summary>The pale panel behind the player's on-screen text, so it reads over whatever the scene puts behind it.</summary>
+    private static readonly StyleBoxFlat TextPanel = new()
+    {
+        BgColor = new Color(1f, 0.99f, 0.96f, 0.88f),
+        CornerRadiusTopLeft = 10,
+        CornerRadiusTopRight = 10,
+        CornerRadiusBottomLeft = 10,
+        CornerRadiusBottomRight = 10,
+        ContentMarginLeft = 16f,
+        ContentMarginRight = 16f,
+        ContentMarginTop = 8f,
+        ContentMarginBottom = 8f,
+    };
+
+    /// <summary>
+    /// A centered label on a panel as wide as its text, <paramref name="offset"/> pixels from the edge of the view
+    /// <paramref name="edge"/> names: down from the top, or (negative) up from the bottom.
+    /// </summary>
+    private static Label Boxed(Node parent, string name, Control.LayoutPreset edge, float offset)
+    {
+        var layer = new CanvasLayer { Name = name };
+        var row = new HBoxContainer { Name = "Row", Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        row.SetAnchorsPreset(edge);
+        if (edge == Control.LayoutPreset.BottomWide)
         {
-            Name = "Text",
-            Text = Game.HowToPlay.Text,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            OffsetBottom = -24f,
-        };
-        label.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        label.AddThemeColorOverride("font_color", Colors.Black);
-        layer.AddChild(label);
+            row.GrowVertical = Control.GrowDirection.Begin;
+            row.OffsetBottom = offset;
+        }
+        else
+        {
+            row.OffsetTop = offset;
+        }
+
+        var label = new Label { Name = "Text", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        label.AddThemeColorOverride("font_color", new Color(0.1f, 0.09f, 0.09f));
+        label.AddThemeFontSizeOverride("font_size", TextSize);
+        label.AddThemeStyleboxOverride("normal", TextPanel);
+        row.AddChild(label);
+        layer.AddChild(row);
         parent.AddChild(layer);
         return label;
     }
 
-    private static Label TopLabel(Node parent, string name, float top)
+    /// <summary>Writes <paramref name="text"/> on <paramref name="label"/>, and hides its panel while there is nothing to say.</summary>
+    public static void Write(Label label, string text)
     {
-        var layer = new CanvasLayer { Name = name };
-        var label = new Label { Name = "Text", HorizontalAlignment = HorizontalAlignment.Center, OffsetTop = top };
-        label.SetAnchorsPreset(Control.LayoutPreset.TopWide);
-        label.AddThemeColorOverride("font_color", Colors.Black);
-        layer.AddChild(label);
-        parent.AddChild(layer);
-        return label;
+        label.Text = text;
+        label.Visible = text.Length > 0;
     }
 
     /// <summary>A part's mesh, with as few sides as still read as its shape, which the toon shader shows as facets.</summary>

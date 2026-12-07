@@ -64,6 +64,7 @@ public sealed partial class Client : Node3D
     private Label? notice;
     private double noticeLeft;
     private readonly List<FigureNode?> bodies = [];
+    private readonly List<Label3D?> marks = [];
     private FigureNode? clerk;
     private ShaderMaterial? laneFill;
     private MeshInstance3D? heldMarker;
@@ -176,7 +177,7 @@ public sealed partial class Client : Node3D
         Place();
         Walk();
         howToPlay!.Visible = !Ended() && HowToPlay.Shown(driver.Current, level);
-        hud!.Text = Ended() ? "" : Hud.Text(driver.Current, level.Player, tuning, Difficulty);
+        Scenery.Write(hud!, Ended() ? "" : Hud.Text(driver.Current, level.Player, tuning, Difficulty));
         noticeLeft -= delta;
         notice!.Visible = noticeLeft > 0;
         if (overlay!.Visible)
@@ -188,7 +189,7 @@ public sealed partial class Client : Node3D
         {
             GD.Print($"Client ready; sim {typeof(Sim).Assembly.GetName().Version}; level {Levels.Playing}, {frames} frames.\n"
                 + Overlay.Text(driver.Current, level, tuning)
-                + $"\nHUD ({Difficulties.Name(Difficulty)}): {hud.Text}");
+                + $"\nHUD ({Difficulties.Name(Difficulty)}): {hud!.Text}");
             GetTree().Quit();
         }
     }
@@ -425,6 +426,7 @@ public sealed partial class Client : Node3D
             if (agent.Id == level!.Player)
             {
                 bodies.Add(null);
+                marks.Add(null);
                 voices.Add(Scenery.Voice(camera!));
                 feet.Add(Scenery.Feet(camera!));
                 continue;
@@ -433,6 +435,7 @@ public sealed partial class Client : Node3D
             var body = Scenery.Figure($"Agent{agent.Id.Value}", Figure.For(agent.Id));
             AddChild(body.Root);
             bodies.Add(body);
+            marks.Add(Scenery.StageMark(body.Root));
             voices.Add(Scenery.Voice(body.Root));
             feet.Add(Scenery.Feet(body.Root));
         }
@@ -467,6 +470,7 @@ public sealed partial class Client : Node3D
                 var speed = agent.Velocity.Length();
                 body.Pose(Figure.Swing(speed, tuning!.WalkSpeed, now + (agent.Id.Value * StrideOffsetTicks)), Gestures.Of(agent.Stage, agent.Id.Value, now, speed));
                 body.Show(Face.For(agent.Stage), Face.Blinking(agent.Id.Value, now));
+                Scenery.Show(marks[agent.Id.Value]!, StageMark.Of(agent.Stage, Difficulty));
             }
         }
 

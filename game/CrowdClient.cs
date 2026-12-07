@@ -28,6 +28,7 @@ public sealed partial class CrowdClient : Node3D
     private readonly List<AudioStreamPlayer3D> feet = [];
     private readonly Footfalls footfalls = new();
     private readonly List<FigureNode?> bodies = [];
+    private readonly List<Label3D?> marks = [];
     private readonly List<AudioStreamPlayer3D> voices = [];
     private bool smoke;
     private int frames;
@@ -120,7 +121,7 @@ public sealed partial class CrowdClient : Node3D
         Place();
         Walk();
         howToPlay!.Visible = !Ended() && HowToPlay.Shown(driver.Current, level);
-        hud!.Text = Ended() ? "" : CrowdHud.Text(driver.Current, level.Player, crowd, Client.Difficulty);
+        Scenery.Write(hud!, Ended() ? "" : CrowdHud.Text(driver.Current, level.Player, crowd, Client.Difficulty));
         noticeLeft -= delta;
         notice!.Visible = noticeLeft > 0;
         if (overlay!.Visible)
@@ -132,7 +133,7 @@ public sealed partial class CrowdClient : Node3D
         {
             GD.Print($"Crowd ready; sim {typeof(Crowd).Assembly.GetName().Version}; level {levelName}, {frames} frames.\n"
                 + CrowdOverlay.Text(driver.Current, level)
-                + $"\nHUD ({Difficulties.Name(Client.Difficulty)}): {hud.Text}");
+                + $"\nHUD ({Difficulties.Name(Client.Difficulty)}): {hud!.Text}");
             GetTree().Quit();
         }
     }
@@ -253,6 +254,7 @@ public sealed partial class CrowdClient : Node3D
             if (agent.Id == level!.Player)
             {
                 bodies.Add(null);
+                marks.Add(null);
                 voices.Add(Scenery.Voice(camera!));
                 feet.Add(Scenery.Feet(camera!));
                 continue;
@@ -261,6 +263,7 @@ public sealed partial class CrowdClient : Node3D
             var body = Scenery.Figure($"Agent{agent.Id.Value}", Figure.For(agent.Id));
             AddChild(body.Root);
             bodies.Add(body);
+            marks.Add(Scenery.StageMark(body.Root));
             voices.Add(Scenery.Voice(body.Root));
             feet.Add(Scenery.Feet(body.Root));
         }
@@ -298,6 +301,7 @@ public sealed partial class CrowdClient : Node3D
                 var speed = agent.Velocity.Length();
                 body.Pose(Figure.Swing(speed, tuning!.WalkSpeed, now + (agent.Id.Value * StrideOffsetTicks)), Gestures.Of(agent.Stage, agent.Id.Value, now, speed));
                 body.Show(Face.For(agent.Stage), Face.Blinking(agent.Id.Value, now));
+                Scenery.Show(marks[agent.Id.Value]!, StageMark.Of(agent.Stage, Client.Difficulty));
             }
         }
 
