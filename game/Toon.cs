@@ -11,14 +11,18 @@ internal static class Toon
     private static readonly Shader Surface = GD.Load<Shader>("res://Toon.gdshader");
     private static readonly Shader Ink = GD.Load<Shader>("res://Outline.gdshader");
 
-    private static readonly Dictionary<(Color, Edging), ShaderMaterial> Shared = [];
+    private static readonly Dictionary<(Color, Edging, bool), ShaderMaterial> Shared = [];
 
-    /// <summary>The material for <paramref name="color"/> with <paramref name="edging"/>, shared by everything painted the same.</summary>
-    public static ShaderMaterial Of(Color color, Edging edging = Edging.None)
+    /// <summary>
+    /// The material for <paramref name="color"/> with <paramref name="edging"/>, shared by everything painted the same.
+    /// A <paramref name="rounded"/> surface is lit by its smooth normals, as one curved shape, instead of facet by facet.
+    /// </summary>
+    public static ShaderMaterial Of(Color color, Edging edging = Edging.None, bool rounded = false)
     {
-        if (!Shared.TryGetValue((color, edging), out var material))
+        if (!Shared.TryGetValue((color, edging, rounded), out var material))
         {
             material = Tintable(color);
+            material.SetShaderParameter("rounded", rounded);
             if (edging != Edging.None)
             {
                 var ink = new ShaderMaterial { Shader = Ink };
@@ -26,7 +30,7 @@ internal static class Toon
                 material.NextPass = ink;
             }
 
-            Shared[(color, edging)] = material;
+            Shared[(color, edging, rounded)] = material;
         }
 
         return material;

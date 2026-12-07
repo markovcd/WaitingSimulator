@@ -178,7 +178,7 @@ internal static class Scenery
     /// <summary>A figure standing on the floor, sized and colored by <paramref name="look"/>.</summary>
     public static FigureNode Figure(string name, Look look)
     {
-        var root = new Node3D { Name = name, Scale = Vector3.One * look.HeightScale };
+        var root = new Node3D { Name = name, Scale = new Vector3(look.HeightScale * look.Build, look.HeightScale, look.HeightScale) };
         var limbs = new Dictionary<Limb, Node3D> { [Limb.Body] = root };
         foreach (var limb in Enum.GetValues<Limb>().Where(limb => limb != Limb.Body).OrderBy(limb => Game.Figure.Parent(limb) != Limb.Body))
         {
@@ -188,6 +188,9 @@ internal static class Scenery
             limbs[limb] = pivot;
         }
 
+        // A broad figure's head is no broader for it.
+        limbs[Limb.Head].Scale = new Vector3(1f / look.Build, 1f, 1f);
+
         var parts = new Dictionary<string, Node3D>();
         foreach (var part in Game.Figure.Parts.Where(part => look.Wears.HasFlag(part.Wear)))
         {
@@ -195,7 +198,7 @@ internal static class Scenery
             {
                 Name = part.Name,
                 Mesh = Mesh(part),
-                MaterialOverride = Toon.Of(Color(part.Swatch, look), Edging(part)),
+                MaterialOverride = Toon.Of(ToColor(look.Of(part.Swatch)), Edging(part), rounded: true),
                 Position = ToGodot(part.Center),
             };
             limbs[part.Limb].AddChild(mesh);
@@ -390,29 +393,33 @@ internal static class Scenery
         _ => Loft(part.Rings ?? []),
     };
 
+    /// <summary>How many sides a loft's cross-sections have: enough that a limb reads as round, few enough to stay low-poly.</summary>
+    private const int LoftSides = 12;
+
     /// <summary>
-    /// Octagons through <paramref name="rings"/>, bottom to top, joined side to side and capped at both ends. Its normals
-    /// are smooth, so the ink line round it stays whole; the toon shader lights its facets flat regardless.
+    /// Cross-sections through <paramref name="rings"/>, bottom to top, joined side to side and capped at both ends. Its
+    /// normals are smooth, so it shades as one rounded shape and the ink line round it stays whole.
     /// </summary>
     private static ArrayMesh Loft(IReadOnlyList<Ring> rings)
     {
-        // Corners at 22.5° and every 45° after put flat faces to the front, back and sides, at each ring's half sizes.
-        var stretch = 1f / MathF.Cos(MathF.PI / 8f);
-        Vector3[] Octagon(Ring ring) =>
+        // Corners half a side off the axes put flat faces to the front, back and sides, at each ring's half sizes.
+        var step = MathF.Tau / LoftSides;
+        var stretch = 1f / MathF.Cos(step / 2f);
+        Vector3[] Outline(Ring ring) =>
         [
-            .. Enumerable.Range(0, 8).Select(k => (MathF.PI / 8f) + (k * MathF.PI / 4f)).Select(angle =>
+            .. Enumerable.Range(0, LoftSides).Select(k => (step / 2f) + (k * step)).Select(angle =>
                 new Vector3(ring.HalfWidth * stretch * MathF.Cos(angle), ring.Height, ring.Back + (ring.HalfDepth * stretch * MathF.Sin(angle)))),
         ];
 
         var tool = new SurfaceTool();
         tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
-        var outlines = rings.Select(Octagon).ToArray();
+        var outlines = rings.Select(Outline).ToArray();
         for (var r = 1; r < outlines.Length; r++)
         {
             var axis = new Vector3(0f, (rings[r - 1].Height + rings[r].Height) / 2f, (rings[r - 1].Back + rings[r].Back) / 2f);
-            for (var k = 0; k < 8; k++)
+            for (var k = 0; k < LoftSides; k++)
             {
-                var (a, b, c, d) = (outlines[r - 1][k], outlines[r - 1][(k + 1) % 8], outlines[r][(k + 1) % 8], outlines[r][k]);
+                var (a, b, c, d) = (outlines[r - 1][k], outlines[r - 1][(k + 1) % LoftSides], outlines[r][(k + 1) % LoftSides], outlines[r][k]);
                 var outward = ((a + b + c + d) / 4f) - axis;
                 Face(tool, a, b, c, outward);
                 Face(tool, a, c, d, outward);
@@ -422,9 +429,9 @@ internal static class Scenery
         foreach (var (outline, ring, up) in new[] { (outlines[0], rings[0], -1f), (outlines[^1], rings[^1], 1f) })
         {
             var middle = new Vector3(0f, ring.Height, ring.Back);
-            for (var k = 0; k < 8; k++)
+            for (var k = 0; k < LoftSides; k++)
             {
-                Face(tool, middle, outline[k], outline[(k + 1) % 8], Vector3.Up * up);
+                Face(tool, middle, outline[k], outline[(k + 1) % LoftSides], Vector3.Up * up);
             }
         }
 
@@ -485,28 +492,17 @@ internal static class Scenery
         return tool.Commit();
     }
 
-    /// <summary>The face's marks are too small to carry an ink line; every other part has one that follows its shape.</summary>
+    /// <summary>Narrower than this, in meters, a part is too small to carry an ink line.</summary>
+    private const float InkedWidth = 0.035f;
+
+    /// <summary>The face's marks, the nose and the ears are too small to carry an ink line; every other part has one that follows its shape.</summary>
     private static Edging Edging(FigurePart part) => part switch
     {
         { Swatch: Swatch.Features } => Game.Edging.None,
+        _ when part.Size.X < InkedWidth => Game.Edging.None,
         { Shape: PartShape.Box } => Game.Edging.Square,
         _ => Game.Edging.Round,
     };
-
-    private static Color Color(Swatch swatch, Look look)
-    {
-        var paint = swatch switch
-        {
-            Swatch.Skin => look.Skin,
-            Swatch.Shirt => look.Shirt,
-            Swatch.Trousers => look.Trousers,
-            Swatch.Shoes => Game.Figure.Shoes,
-            Swatch.Sole => Game.Figure.Sole,
-            Swatch.Hair => look.Hair,
-            _ => Game.Figure.Features,
-        };
-        return ToColor(paint);
-    }
 
     private static Vector3 ToGodot(System.Numerics.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
 }

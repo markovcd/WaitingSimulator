@@ -12,6 +12,9 @@ uniform float wainscot = 0.0;
 // How much of its own color the surface gives off, for things that light up or should never fall dark.
 uniform float glow = 0.0;
 
+// A rounded surface keeps its smooth normals and shades as one curved shape; any other is lit facet by facet.
+uniform bool rounded = false;
+
 varying vec3 world;
 
 void vertex() {
@@ -30,9 +33,11 @@ void fragment() {
         ALBEDO *= world.y > wainscot ? 1.15 : 0.82;
     }
     EMISSION = ALBEDO * glow;
-    // The facet's own normal, turned to face the way the smooth one does, whichever way the screen's y runs.
-    vec3 facet = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-    NORMAL = dot(facet, NORMAL) < 0.0 ? -facet : facet;
+    if (!rounded) {
+        // The facet's own normal, turned to face the way the smooth one does, whichever way the screen's y runs.
+        vec3 facet = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+        NORMAL = dot(facet, NORMAL) < 0.0 ? -facet : facet;
+    }
 }
 
 void light() {

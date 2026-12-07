@@ -12,6 +12,6 @@ internal enum PartShape
     /// <summary>A ball as wide as the part's x size.</summary>
     Sphere,
 
-    /// <summary>Octagonal cross-sections joined bottom to top: the part's rings.</summary>
+    /// <summary>Many-sided cross-sections joined bottom to top, shaded as one rounded shape: the part's rings.</summary>
     Loft,
 }

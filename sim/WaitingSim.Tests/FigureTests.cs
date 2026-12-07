@@ -64,7 +64,7 @@ public sealed class FigureTests
     [Fact]
     public void The_face_hair_and_what_is_worn_on_the_head_turn_with_it()
     {
-        string[] onHead = ["Head", "Hair", "LongHair", "Beard", "Cap", "Brim", "Nose", "Frames", Figure.LeftEye, Figure.RightEye, Figure.LeftBrow, Figure.RightBrow, Figure.LeftMouth, Figure.RightMouth];
+        string[] onHead = ["Head", "Hair", "LongHair", "Bob", "Bun", "Beard", "Cap", "Brim", "Nose", "Frames", "LeftRim", "RightRim", "LeftTemple", "RightTemple", Figure.LeftEye, Figure.RightEye, Figure.LeftBrow, Figure.RightBrow, Figure.LeftMouth, Figure.RightMouth];
 
         Assert.All(Figure.Parts.Where(part => onHead.Contains(part.Name)), part => Assert.Equal(Limb.Head, part.Limb));
     }
@@ -76,6 +76,41 @@ public sealed class FigureTests
         Assert.Equal(Limb.RightForearm, Figure.Parts.Single(part => part.Name == "RightArmHand").Limb);
         Assert.Equal(Limb.LeftArm, Figure.Parent(Limb.LeftForearm));
         Assert.True(Figure.Pivot(Limb.LeftForearm).Y < Figure.Pivot(Limb.LeftArm).Y);
+    }
+
+    [Fact]
+    public void A_bare_forearm_is_inside_the_long_sleeve_that_covers_it()
+    {
+        var skin = Figure.Parts.Single(part => part.Name == "LeftForearmSkin");
+        var sleeve = Figure.Parts.Single(part => part.Name == "LeftForearmSleeve");
+
+        Assert.Equal(Wear.LongSleeves, sleeve.Wear);
+        Assert.True(sleeve.Size.X > skin.Size.X && sleeve.Size.Z > skin.Size.Z, "The sleeve is no wider than the arm in it.");
+        Assert.True(Low(sleeve).Y > Low(skin).Y, "The sleeve covers the wrist the hand hangs from.");
+    }
+
+    [Fact]
+    public void A_bag_is_worn_on_the_body_so_no_gesture_swings_it()
+    {
+        Assert.All(Figure.Parts.Where(part => part.Wear == Wear.Bag), part => Assert.Equal(Limb.Body, part.Limb));
+    }
+
+    [Fact]
+    public void Gear_is_painted_the_figure_s_gear_color()
+    {
+        var look = Figure.For(new AgentId(1));
+
+        Assert.Equal(look.Gear, look.Of(Swatch.Gear));
+        Assert.NotEqual(Figure.Features, look.Of(Swatch.Gear));
+    }
+
+    [Fact]
+    public void Builds_vary_and_by_at_most_fifteen_percent()
+    {
+        var builds = Enumerable.Range(0, 50).Select(id => Figure.For(new AgentId(id)).Build).ToList();
+
+        Assert.All(builds, build => Assert.InRange(build, 0.85f, 1.15f));
+        Assert.True(builds.Distinct().Count() > 2);
     }
 
     [Fact]
