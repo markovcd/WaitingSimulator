@@ -6,6 +6,7 @@ start(){ adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null
 adb logcat -G 16M; adb logcat -c
 adb install exports/WaitingSimulator.apk
 start; sleep 25; shot 01-menu; alive menu
+adb shell input tap 1200 420; sleep 12; shot 01b-tapped; alive tapped
 adb shell input keyevent KEYCODE_ENTER; sleep 20; shot 02-day; alive day
 SIZE=$(adb shell wm size); echo "$SIZE"
 # thumbs: walk on the left, look on the right, away from the edges
