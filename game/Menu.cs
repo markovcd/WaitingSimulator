@@ -62,6 +62,15 @@ public sealed partial class Menu : Control
         Fill(focus: null);
     }
 
+    /// <inheritdoc/>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMGoBackRequest)
+        {
+            GetTree().Quit();
+        }
+    }
+
     /// <summary>Builds the buttons from the menu's entries, focusing <paramref name="focus"/> or the first.</summary>
     private void Fill(string? focus)
     {

@@ -62,6 +62,7 @@ public sealed partial class Client : Node3D
     private Label? howToPlay;
     private Label? hud;
     private Label? notice;
+    private readonly BackPresses backs = new();
     private double noticeLeft;
     private readonly List<FigureNode?> bodies = [];
     private readonly List<Label3D?> marks = [];
@@ -191,6 +192,25 @@ public sealed partial class Client : Node3D
                 + Overlay.Text(driver.Current, level, tuning)
                 + $"\nHUD ({Difficulties.Name(Difficulty)}): {hud!.Text}");
             GetTree().Quit();
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void _Notification(int what)
+    {
+        // A level that failed to load has no notice to show, so back leaves it at once.
+        if (what != NotificationWMGoBackRequest)
+        {
+            return;
+        }
+
+        if (backs.Leaves(Time.GetTicksMsec() / 1000.0, Ended() || notice is null))
+        {
+            ToMenu(GetTree());
+        }
+        else
+        {
+            Notify(BackPresses.Again, BackPresses.AgainSeconds);
         }
     }
 
