@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [base, noroom, nosound]
+        what: [fixed1, fixed2, old1, old2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,8 +21,7 @@ jobs:
           sed -i 's|^screen/immersive_mode=true|&\ncommand_line/extra_args="--rendering-method gl_compatibility --rendering-driver opengl3"|' game/export_presets.cfg
           sed -i 's|opengl3"|opengl3 $EXTRA -- --level post-office"|' game/export_presets.cfg
           case ${{ matrix.what }} in
-            noroom) sed -i '/Scenery.RoomTone(this);/d' game/Client.cs; E= ;;
-            nosound) E='--audio-driver Dummy' ;;
+            old*) sed -i 's/new(\[.. samples, samples\[0\]\], samples.Length)/new(samples, samples.Length)/' game/SoundLoop.cs; grep -c 'new(samples, samples.Length)' game/SoundLoop.cs; E= ;;
             *) E= ;;
           esac
           sed -i "s|\$EXTRA|$E|" game/export_presets.cfg; grep extra_args game/export_presets.cfg
