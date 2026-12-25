@@ -11,14 +11,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        abi: [x86_64, arm64]
+        what: [base, noroom, nosound]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: |
-          [ ${{ matrix.abi }} = arm64 ] || sed -i 's/arm64-v8a=true/arm64-v8a=false/; s/x86_64=false/x86_64=true/' game/export_presets.cfg
+          sed -i 's/arm64-v8a=true/arm64-v8a=false/; s/x86_64=false/x86_64=true/' game/export_presets.cfg
           sed -i 's|^screen/immersive_mode=true|&\ncommand_line/extra_args="--rendering-method gl_compatibility --rendering-driver opengl3"|' game/export_presets.cfg
+          sed -i 's|opengl3"|opengl3 $EXTRA -- --level post-office"|' game/export_presets.cfg
+          case ${{ matrix.what }} in
+            noroom) sed -i '/Scenery.RoomTone(this);/d' game/Client.cs; E= ;;
+            nosound) E='--audio-driver Dummy' ;;
+            *) E= ;;
+          esac
+          sed -i "s|\$EXTRA|$E|" game/export_presets.cfg; grep extra_args game/export_presets.cfg
           ./export.sh > export.log 2>&1 || { tail -80 export.log; exit 1; }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -30,23 +37,11 @@ jobs:
           echo no | avdmanager create avd -n t -k "$I" -d pixel_6
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 4 -gpu swiftshader_indirect > emu.log 2>&1 &)
           timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          sleep 10; bash ci/try-crash.sh
+          sleep 10; bash ci/try-crash.sh ${{ matrix.what }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: try-${{ matrix.abi }}
+          name: try-${{ matrix.what }}
           path: |
             out/
             emu.log
-  apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: ./export.sh > export.log 2>&1 || { tail -80 export.log; exit 1; }
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          archive: false
-          path: exports/WaitingSimulator.apk
