@@ -79,6 +79,18 @@ public sealed class SoundsTests
     }
 
     [Fact]
+    public void A_loop_holds_the_sample_the_engine_plays_at_its_end_and_it_is_the_first_again()
+    {
+        var room = Sounds.Make(new Sound(SoundName.Room, 0));
+
+        var loop = SoundLoop.Of(room);
+
+        Assert.Equal(room.Length, loop.End);
+        Assert.InRange(loop.End, 0, loop.Samples.Length - 1);
+        Assert.Equal(room[0], loop.Samples[loop.End]);
+    }
+
+    [Fact]
     public void Speech_is_as_long_as_its_words()
     {
         var samples = Synth.Speak(Sounds.Words(SoundName.ExcuseMe), 1f, seed: 1);

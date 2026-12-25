@@ -264,10 +264,10 @@ internal static class Scenery
     /// <summary>The room's sound, looping under everything from the start.</summary>
     public static void RoomTone(Node parent)
     {
-        var samples = Sounds.Make(new Sound(SoundName.Room, 0));
-        var stream = Sound(samples);
+        var loop = SoundLoop.Of(Sounds.Make(new Sound(SoundName.Room, 0)));
+        var stream = Sound(loop.Samples);
         stream.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
-        stream.LoopEnd = samples.Length;
+        stream.LoopEnd = loop.End;
         var player = new AudioStreamPlayer { Name = "Room", Stream = stream, VolumeDb = RoomDb, Autoplay = true };
         parent.AddChild(player);
     }
