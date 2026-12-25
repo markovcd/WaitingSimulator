@@ -20,5 +20,6 @@ back
 adb shell input keyevent KEYCODE_BACK; sleep 5; alive back-key
 back
 timeout 200 adb shell monkey -p $P --pct-touch 50 --pct-motion 50 --ignore-crashes --throttle 60 -s 7 1500 | tail -5; sleep 3; shot 07-monkey; alive monkey
+adb shell run-as $P kill -SEGV $(adb shell pidof $P); sleep 5; start; sleep 25; shot 08-report; alive after-forced-crash
 adb logcat -d > $O/logcat.txt; adb logcat -b crash -d > $O/crash.txt
 head -150 $O/crash.txt

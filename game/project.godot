@@ -7,6 +7,8 @@ config_version=5
 
 config/name="Waiting Simulator 2026"
 run/main_scene="res://Menu.tscn"
+; Android's back swipe starts at the edge the walking thumb is near, so the scenes answer it (BackPresses).
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "C#")
 
 [dotnet]

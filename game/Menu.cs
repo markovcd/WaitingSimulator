@@ -59,7 +59,31 @@ public sealed partial class Menu : Control
         hint.AddThemeColorOverride("font_color", new Color(0.3f, 0.3f, 0.32f));
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 16f) });
         column.AddChild(hint);
+        if (OS.GetName() == "Android")
+        {
+            var report = LastExit.Read();
+            GD.Print("LASTEXIT\n" + report);
+            var copy = new Button { Text = "COPY CRASH REPORT" };
+            copy.AddThemeFontSizeOverride("font_size", 28);
+            copy.Pressed += () =>
+            {
+                DisplayServer.ClipboardSet(report);
+                copy.Text = "COPIED. PASTE IT TO CLAUDE";
+            };
+            column.AddChild(copy);
+            column.MoveChild(copy, 0);
+        }
+
         Fill(focus: null);
+    }
+
+    /// <inheritdoc/>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMGoBackRequest)
+        {
+            GetTree().Quit();
+        }
     }
 
     /// <summary>Builds the buttons from the menu's entries, focusing <paramref name="focus"/> or the first.</summary>

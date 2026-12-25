@@ -45,6 +45,7 @@ public sealed partial class CrowdClient : Node3D
     private Label? howToPlay;
     private Label? hud;
     private Label? notice;
+    private readonly BackPresses backs = new();
     private double noticeLeft;
     private FigureNode? clerk;
     private Label3D? yes;
@@ -135,6 +136,25 @@ public sealed partial class CrowdClient : Node3D
                 + CrowdOverlay.Text(driver.Current, level)
                 + $"\nHUD ({Difficulties.Name(Client.Difficulty)}): {hud!.Text}");
             GetTree().Quit();
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void _Notification(int what)
+    {
+        // A level that failed to load has no notice to show, so back leaves it at once.
+        if (what != NotificationWMGoBackRequest)
+        {
+            return;
+        }
+
+        if (backs.Leaves(Time.GetTicksMsec() / 1000.0, Ended() || notice is null))
+        {
+            Client.ToMenu(GetTree());
+        }
+        else
+        {
+            Notify(BackPresses.Again, BackPresses.AgainSeconds);
         }
     }
 

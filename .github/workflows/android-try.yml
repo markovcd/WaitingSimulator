@@ -2,9 +2,6 @@ name: Android try
 on:
   push:
     branches: [claude/project-thread-seo9to]
-concurrency:
-  group: try
-  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

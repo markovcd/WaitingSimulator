@@ -31,6 +31,7 @@
 - A title menu: the campaign, each level for arcade with its best, the difficulty, and quit.
 - A campaign, A Day of Errands: the post office, the pharmacy and airport security against a clock that closes at five, where a bad morning makes for a late afternoon and the post office sends you to the back once.
 - An Android build for playtesting on a phone, with on-screen touch controls.
+- On Android, a back swipe no longer closes the game: twice in a row goes to the menu.
 - Two more line levels: a pharmacy with an L-shaped line, and airport security, a long switchback between belts. Each room has its own colors, furniture and posters that spell out its unwritten rules.
 - Hold Tab to look at your phone: it buzzes with messages worth points to read, and screen time scores too, but the line moves on while you look down.
 - Each run in line is scored: being served is worth 1000, mistakes cost and courtesies earn, and the result screen stamps it from EXEMPLARY to IRREGULAR, or VOID after a kick-out. Your best at each level on each difficulty is kept.
